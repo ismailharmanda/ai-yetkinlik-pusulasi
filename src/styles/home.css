@@ -58,7 +58,7 @@
 .film.playing [aria-current] i { animation: fill linear both; }
 @keyframes fill { to { transform: scaleX(1); } }
 @media (min-width: 860px) { .film { grid-template-columns: 1.7fr 1fr; align-items: center; gap: 36px; } }
-@media (max-width: 859px) { .film-steps { grid-template-columns: repeat(4, 1fr); } .film-steps li:not(:has([aria-current])) span { display: none; } .film-steps button { padding: 10px 8px 14px; } .film-steps strong { font-size: 0.95rem; } .film-steps span { display: none; } }
+@media (max-width: 859px) { .film-toggle { left: auto; right: 10px; bottom: auto; top: 10px; width: 38px; min-height: 38px; } .film-steps { grid-template-columns: repeat(4, 1fr); } .film-steps li:not(:has([aria-current])) span { display: none; } .film-steps button { padding: 10px 8px 14px; } .film-steps strong { font-size: 0.95rem; } .film-steps span { display: none; } }
 /* sahne hareketleri */
 .film .in { animation: rise 0.6s var(--ease) both; }
 .film .late { animation: fade 0.3s both; }
@@ -79,7 +79,8 @@
 .ask-line input { flex: 1; min-height: 64px; padding-inline: 22px; border: 0; border-radius: 18px; font-size: clamp(1.05rem, 2vw, 1.35rem); font-weight: 550; }
 .ask-line .b { flex: none; min-height: 64px; border-radius: 18px; }
 .ask-line input:not([type='checkbox'], [type='radio'], [type='file']) { width: auto; }
-.crowd { display: flex; gap: clamp(8px, 2.2vw, 28px); margin-top: 34px; }
+.crowd { display: flex; justify-content: space-between; margin-top: 34px; }
+@media (min-width: 900px) { .crowd .face { width: clamp(74px, 8vw, 112px); height: auto; } }
 .crowd span { animation: hop 3.2s ease-in-out infinite; }
 .face { border-radius: 50%; }
 @keyframes hop { 50% { translate: 0 -10px; } }

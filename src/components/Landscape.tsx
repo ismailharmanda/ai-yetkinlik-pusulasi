@@ -43,21 +43,21 @@ const WIDE: Layout = {
 };
 
 const COMPACT: Layout = {
-  box: [640, 680],
-  trail: 'M40 694C70 630 60 560 150 520S330 560 410 520 560 470 540 400 440 330 452 280 480 210 470 150',
+  box: [640, 720],
+  trail: 'M40 734C60 650 60 560 150 520S330 560 410 520 560 470 540 400 440 330 452 280 480 210 470 150',
   sun: [110, 74],
   peak: [470, 146, 0.9],
   far: 'M0 290C80 250 190 262 300 280S520 220 640 260V680H0Z',
   mid: 'M0 350C100 300 220 330 330 350S540 320 640 334V680H0Z',
-  near: 'M0 500C100 440 240 470 360 480S560 440 640 460V680H0Z',
-  front: 'M0 640C120 590 300 660 420 640S570 620 640 634V680H0Z',
+  near: 'M0 500C100 440 240 470 360 480S560 440 640 460V720H0Z',
+  front: 'M0 668C120 622 300 700 420 676S570 656 640 668V720H0Z',
   lake: 'M236 590C280 548 400 546 470 560S550 600 500 626 340 652 280 636 200 622 236 590Z',
   shine: [[320, 582], [400, 604], [440, 576], [350, 622]],
   fire: [200, 612, 1],
   cabin: [556, 384, 1],
   trees: [[30, 424, 1.1], [72, 402, 1.25], [116, 420, 1], [160, 404, 1.2], [206, 422, 1.05], [40, 490, 1.4], [108, 478, 1.15], [232, 474, 1.2], [20, 570, 1.5], [612, 450, 1.2], [470, 382, 0.85], [618, 560, 1.4]],
-  flags: [[150, 520], [410, 520], [540, 400], [452, 280]],
-  signs: { route: [14, 262], ask: [226, 478], library: [320, 240], me: [96, 74] },
+  flags: [[150, 520], [410, 520], [512, 466], [452, 280]],
+  signs: { route: [14, 262], ask: [214, 618], library: [320, 240], me: [96, 74] },
   signScale: 1.22,
 };
 
@@ -303,7 +303,7 @@ function Sign({ id, at: [x, y], scale, delay }: { id: Exclude<PlaceId, 'home'>; 
   const p = PLACE[id];
   const w = Math.max(p.label.length * 12.2, p.purpose.length * 8.9) + 80;
   return (
-    <a className="sign" href={href(p.to)} aria-label={`${p.label}: ${p.purpose}`}>
+    <a className="sign" href={href(p.to)}>
       <g transform={`translate(${x} ${y}) scale(${scale})`}>
         <g className="sign-in" style={{ animationDelay: `${0.25 + delay}s` }}>
           <path d={`M34 60V92`} stroke="var(--s-wood)" strokeWidth="7" strokeLinecap="round" />
