@@ -1,0 +1,33 @@
+/* Ders çizimleri */
+.diagram { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 240px; padding: clamp(20px, 3vw, 40px); border-radius: 30px; }
+.diagram li, .diagram mark, .diagram > strong, .diagram > p[style] { animation: pop 0.45s var(--ease) both; }
+.diagram.path ol { display: flex; flex-direction: column; align-items: stretch; width: min(100%, 380px); }
+.diagram.path li { display: flex; flex-direction: column; align-items: center; }
+.diagram.path .down { margin: 7px 0; }
+.diagram.path li > div { display: flex; align-items: center; gap: 16px; width: 100%; padding: 14px 18px 14px 14px; border-radius: 20px; background: var(--surface); }
+.diagram.path b { display: grid; place-items: center; flex: none; width: 58px; height: 58px; border-radius: 16px; background: var(--sunken); }
+.diagram.path strong { display: block; font: 700 1.2rem/1.15 var(--display); }
+.diagram.path small { display: block; margin-top: 3px; font-size: 0.95rem; color: var(--soft); }
+.diagram.path .blocked { flex-direction: row; justify-content: center; gap: 8px; margin-top: 18px; font-weight: 650; color: light-dark(#8c2210, #ffb6a3); }
+.diagram.cards ul { display: grid; gap: 14px; width: 100%; max-width: 420px; }
+.diagram.cards li { display: flex; flex-direction: column; gap: 5px; padding: 20px 22px; border-radius: 22px; background: var(--surface); font-size: 1.08rem; overflow-wrap: anywhere; }
+.diagram.cards strong { display: flex; align-items: center; gap: 9px; margin-bottom: 4px; font: 700 1.3rem/1.15 var(--display); }
+.diagram.cards .good { background: #14503a; color: #f2fbf4; }
+.diagram.cards .good svg { color: #8ce0ae; }
+.diagram.cards .bad svg { color: #d8401f; }
+.diagram.states ol { display: flex; flex-direction: column; gap: 8px; width: min(100%, 340px); }
+.diagram.states ol li { position: relative; padding: 16px 20px; border-radius: 18px; background: var(--surface); font: 700 1.2rem/1.2 var(--display); text-align: center; }
+.diagram.states ol .last { background: #14503a; color: #f2fbf4; }
+.diagram.states ul { display: grid; gap: 8px; width: min(100%, 340px); }
+.diagram.states ul li, .diagram.states p { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.diagram.stream { text-align: center; font-weight: 600; }
+.diagram.stream ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.diagram.stream li { padding: 10px 14px; border-radius: 12px; background: var(--surface); font: 600 1.1rem var(--mono); white-space: pre; animation: arrive 0.6s var(--ease) both; }
+@keyframes arrive { from { transform: translateX(70px); opacity: 0; } }
+.diagram.stream > strong { padding: 16px 22px; border-radius: 20px 20px 20px 5px; background: #14503a; color: #f2fbf4; font: 700 1.25rem/1.3 var(--display); }
+.diagram.layers ol { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; max-width: 400px; }
+.diagram.layers li { padding: 18px 12px; border-radius: 18px; background: var(--surface); font: 700 1.2rem var(--display); text-align: center; }
+.diagram.layers li:last-child { background: #ff6a2b; color: #1d0d04; }
+.diagram.layers p { font: 700 1.2rem var(--display); }
+.diagram.template p { max-width: 16em; font: 700 clamp(1.4rem, 2.4vw, 1.9rem)/1.6 var(--display); }
+.diagram.template mark { display: inline-block; padding: 0 12px; border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 3px #ff6a2b; }
