@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, Brain, CalendarDays, Download, Flag, HandHeart, MessageCircleQuestion, PenLine, Rocket, Share2, ShieldCheck, Trash2, Users, VenetianMask, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Brain, CalendarDays, Check, Download, Flag, HandHeart, MessageCircleQuestion, PenLine, Rocket, Share2, ShieldCheck, Trash2, Users, VenetianMask, type LucideIcon } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Face } from '../components/Face';
 import { PageHead } from '../components/PageHead';
@@ -70,7 +70,7 @@ function asText(r: MentorRequest): string {
     `Konu: ${r.topic}`,
     `Hedef: ${r.goal}`,
     `${r.format}, ${r.duration}`,
-    `Önerilen (kurgusal): ${r.suggestedMentorIds.map((id) => EXPERT_BY_ID[id]?.name).filter(Boolean).join(', ') || 'yok'}`,
+    `Mentor adayı (kurgusal): ${r.suggestedMentorIds.map((id) => EXPERT_BY_ID[id]?.name).filter(Boolean).join(', ') || 'yok'}`,
   ].join('\n');
 }
 
@@ -83,9 +83,16 @@ export function MentorForm() {
   const [format, setFormat] = useState(MENTOR_FORMATS[0]);
   const [duration, setDuration] = useState(MENTOR_DURATIONS[1]);
   const [made, setMade] = useState<MentorRequest | null>(null);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const known = !!profile?.name;
+  const [editMe, setEditMe] = useState(!known);
 
   // Yazdıkça adaylar belirir
   const people = topic.trim().length > 2 ? findExpertsSync(EXPERTS, `${topic} ${goal}`, { role, mentorsOnly: true, limit: 3 }).matches : [];
+
+  const ids = people.map((m) => m.expert.id);
+  const picked = chosen.filter((id) => ids.includes(id));
+  const wanted = picked.length ? picked : ids;
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -98,7 +105,7 @@ export function MentorForm() {
       goal: goal.trim(),
       format,
       duration,
-      suggestedMentorIds: people.map((m) => m.expert.id),
+      suggestedMentorIds: wanted,
     };
     addMentorRequest(req);
     setMade(req);
@@ -150,6 +157,16 @@ export function MentorForm() {
                 </button>
               ))}
             </fieldset>
+            {!editMe ? (
+              <p className="row me-line">
+                <span>
+                  <strong>{name}</strong>, {ROLE_BY_ID[role].title}
+                </span>
+                <button type="button" className="b mini" onClick={() => setEditMe(true)}>
+                  Değiştir
+                </button>
+              </p>
+            ) : (
             <div className="two">
               <label className="field">
                 Adın
@@ -166,21 +183,38 @@ export function MentorForm() {
                 </select>
               </label>
             </div>
+            )}
             <button type="submit" className="b main big">
-              Talebi hazırla <ArrowRight size={19} aria-hidden />
+              {picked.length === 1 ? `${EXPERT_BY_ID[picked[0]].name} için talep hazırla` : 'Talebi hazırla'} <ArrowRight size={19} aria-hidden />
             </button>
           </form>
         )}
         <aside className="candidates" aria-live="polite">
-          {(made ? made.suggestedMentorIds.map((id) => EXPERT_BY_ID[id]) : people.map((m) => m.expert)).map((e) => (
-            <a key={e.id} href={href(`/uzman/${e.id}`)}>
-              <Face id={e.id} size={92} />
-              <span>
-                <strong>{e.name}</strong>
-                <small>{e.title}</small>
-              </span>
-            </a>
-          ))}
+          {made
+            ? made.suggestedMentorIds.map((id) => EXPERT_BY_ID[id]).map((e) => (
+                <a key={e.id} href={href(`/uzman/${e.id}`)}>
+                  <Face id={e.id} size={92} />
+                  <span>
+                    <strong>{e.name}</strong>
+                    <small>{e.title}</small>
+                  </span>
+                </a>
+              ))
+            : people.map(({ expert: e }) => {
+                const on = picked.includes(e.id);
+                return (
+                  <button type="button" key={e.id} aria-pressed={on} onClick={() => setChosen(on ? picked.filter((x) => x !== e.id) : [...picked, e.id])}>
+                    <Face id={e.id} size={84} />
+                    <span>
+                      <strong>{e.name}</strong>
+                      <small>{e.title}</small>
+                      <small>{e.availability}</small>
+                    </span>
+                    <i>{on && <Check size={18} strokeWidth={3.5} aria-hidden />}</i>
+                  </button>
+                );
+              })}
+          {!made && people.length > 0 && <small className="hint">{picked.length ? `${picked.length} kişi seçtin` : 'Dokunup seç. Seçmezsen üçü de önerilir.'}</small>}
           {!made && people.length === 0 && (
             <p>
               <HandHeart size={64} strokeWidth={1.4} aria-hidden />
