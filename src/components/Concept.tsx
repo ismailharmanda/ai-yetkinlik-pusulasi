@@ -83,12 +83,12 @@ export function artFor(m: Module, i: number): LucideIcon {
   return steps[i % steps.length]?.[0] ?? Lightbulb;
 }
 
-const FIELDS = ['var(--land-home)', 'var(--land-ask)', 'var(--land-me)', 'var(--land-route)'];
+export const LESSON_COLORS = ['var(--land-home)', 'var(--land-ask)', 'var(--land-me)', 'var(--land-route)'];
 
 export function LessonArt({ module, i }: { module: Module; i: number }) {
   const Icon = artFor(module, i);
   return (
-    <div className="art" style={{ background: FIELDS[i % FIELDS.length] }} aria-hidden="true">
+    <div className="art" style={{ background: LESSON_COLORS[i % LESSON_COLORS.length] }} aria-hidden="true">
       <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" strokeWidth="2" preserveAspectRatio="xMidYMid slice">
         {[190, 152, 116].map((r, k) => (
           <path key={r} className="ripple" style={{ animationDelay: `${k * -2}s` }} transform={`translate(200 200) rotate(${i * 50 + k * 14}) scale(${r / 100})`} vectorEffect="non-scaling-stroke" d="M-100 4C-104-50-56-92-4-90 44-88 70-98 92-54 116-6 100 54 62 80 24 106-30 88-60 80-92 70-98 40-100 4Z" />

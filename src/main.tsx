@@ -7,6 +7,7 @@ import './styles/shell.css';
 import './styles/home.css';
 import './styles/route.css';
 import './styles/player.css';
+import './styles/diagram.css';
 import './styles/ask.css';
 import './styles/me.css';
 import './styles/library.css';

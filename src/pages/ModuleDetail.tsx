@@ -1,22 +1,25 @@
-import { ArrowLeft, ArrowRight, Check, ExternalLink, LifeBuoy, NotebookPen, RotateCcw, TriangleAlert, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ExternalLink, Footprints, LifeBuoy, NotebookPen, Timer, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Concept, LessonArt } from '../components/Concept';
+import { Concept, LessonArt, LESSON_COLORS } from '../components/Concept';
+import { Diagram } from '../components/Diagram';
 import { Face } from '../components/Face';
 import { LABS } from '../components/Labs';
 import { Flag } from '../components/Landscape';
-import { CopyButton, PromptText, Sheet } from '../components/parts';
+import { FillPrompt } from '../components/FillPrompt';
+import { Quiz } from '../components/Quiz';
+import { Sheet } from '../components/parts';
+import { DIAGRAMS } from '../data/diagrams';
 import { EXPERTS } from '../data/experts';
 import { MODULE_BY_ID, modulesOfTrack } from '../data/modules';
-import { QUIZZES } from '../data/quizzes';
 import { TAG_BY_ID } from '../data/tags';
 import type { GlossaryTerm, Module } from '../data/types';
 import { shortTitle } from '../data/visuals';
 import { termsInText } from '../lib/glossary';
 import { expertsForModule } from '../lib/matcher';
-import { QUIZ_PASS, useLearning } from '../lib/progress';
-import { formatMinutes } from '../lib/route';
+import { useLearning } from '../lib/progress';
+import { formatMinutes, lessonMinutes } from '../lib/route';
 import { href, navigate } from '../lib/router';
-import { markCompleted, saveNote, saveQuizResult, toggleCompleted } from '../lib/store';
+import { markCompleted, saveNote, savePractice, toggleCompleted } from '../lib/store';
 
 // Ders oynatıcı: ekran başına tek fikir.
 // Kapak → dersler → uygulama → prompt → tuzaklar → test → bayrak.
@@ -76,11 +79,18 @@ function Player({ module: m }: { module: Module }) {
     { id: 'uygula', label: 'Şimdi sen dene', view: <Practice module={m} /> },
     { id: 'prompt', label: 'Kopyala, kullan', view: <Prompts module={m} /> },
     { id: 'tuzak', label: 'Tuzaklar', view: <Traps module={m} /> },
-    { id: 'test', label: 'Mini test', view: <Quiz module={m} onDone={() => setAt(m.lesson.length + 5)} /> },
+    { id: 'test', label: 'Mini test', view: <Quiz module={m} onDone={() => setAt(m.lesson.length + 5)} onLesson={(n) => setAt(n + 1)} /> },
     { id: 'bitis', label: 'Bitiş', view: <Finish module={m} next={next} /> },
   ];
   const i = Math.min(at, steps.length - 1);
   const last = i === steps.length - 1;
+  const testing = steps[i].id === 'test';
+  const n = m.lesson.length;
+  const groups = [
+    { label: 'Öğren', from: 0, size: n + 1 },
+    { label: 'Uygula', from: n + 1, size: 3 },
+    { label: 'Kanıtla', from: n + 4, size: 2 },
+  ];
   const back = profile ? '/rotam' : '/mufredat';
 
   useEffect(() => {
@@ -109,12 +119,20 @@ function Player({ module: m }: { module: Module }) {
         <a className="b icon" href={href(back)} aria-label="Dersten çık">
           <X size={20} aria-hidden />
         </a>
-        <ol aria-label="Dersin adımları">
-          {steps.map((s, n) => (
-            <li key={s.id}>
-              <button type="button" title={s.label} aria-label={`${n + 1}. ${s.label}`} aria-current={n === i ? 'step' : undefined} className={n < i ? 'past' : ''} onClick={() => setAt(n)} />
-            </li>
-          ))}
+        <ol aria-label={`Adım ${i + 1} / ${steps.length}`}>
+          {groups.map((g) => {
+            const here = i >= g.from && i < g.from + g.size;
+            return (
+              <li key={g.label} style={{ flexGrow: g.size }}>
+                <button type="button" aria-current={here ? 'step' : undefined} onClick={() => setAt(g.from)}>
+                  <i>
+                    <b style={{ width: `${(Math.max(0, Math.min(g.size, i - g.from + 1)) / g.size) * 100}%` }} />
+                  </i>
+                  {g.label}
+                </button>
+              </li>
+            );
+          })}
         </ol>
         <button type="button" className="b icon" aria-label="Not al" title="Not al" onClick={() => setSheet('note')}>
           <NotebookPen size={19} aria-hidden />
@@ -129,14 +147,14 @@ function Player({ module: m }: { module: Module }) {
         {steps[i].view}
       </div>
 
-      {!last && (
+      {!last && !testing && (
         <footer className="player-nav">
           <button type="button" className="b" disabled={i === 0} onClick={() => setAt(i - 1)}>
             <ArrowLeft size={18} aria-hidden /> Geri
           </button>
           <span className="soft small">{steps[i + 1] && `Sırada: ${steps[i + 1].label}`}</span>
           <button type="button" className="b main" onClick={() => setAt(i + 1)}>
-            {i === 0 ? 'Başla' : steps[i].id === 'test' ? 'Testi atla' : 'Devam'} <ArrowRight size={18} aria-hidden />
+            {i === 0 ? 'Başla' : 'Devam'} <ArrowRight size={18} aria-hidden />
           </button>
         </footer>
       )}
@@ -159,9 +177,12 @@ function Cover({ module: m, done }: { module: Module; done: boolean }) {
       <div>
         <h1>{m.title}</h1>
         <p className="row">
-          <span className="tag place">{formatMinutes(m.durationMin)}</span>
-          <span className="tag place">{m.lesson.length} kısa ders</span>
-          <span className="tag place">3 soruluk test</span>
+          <span className="tag place">
+            <Timer size={17} aria-hidden /> {lessonMinutes(m)} dk ders ve test
+          </span>
+          <span className="tag place">
+            <Footprints size={17} aria-hidden /> kendi işinde dene: en fazla {formatMinutes(m.durationMin)}
+          </span>
           {done && (
             <span className="tag on">
               <Check size={15} strokeWidth={3} aria-hidden /> Tamamlandı
@@ -178,12 +199,13 @@ function Lesson({ module: m, i, onTerm }: { module: Module; i: number; onTerm: (
   const { heading, body } = m.lesson[i];
   const [lead, rest] = split(body);
   const terms = useMemo(() => termsInText(`${heading} ${body}`).slice(0, 3), [heading, body]);
-  const lab = LABS[m.id]?.[i]?.();
+  const spec = DIAGRAMS[m.id]?.[i];
+  const lab = LABS[m.id]?.[i]?.() ?? (spec && <Diagram spec={spec} color={LESSON_COLORS[i % LESSON_COLORS.length]} />);
   return (
     <div className={`lesson2 ${lab ? 'has-lab' : ''}`}>
       {lab ?? <LessonArt module={m} i={i} />}
       <div className="lesson2-text">
-        <h2>{heading}</h2>
+        <h1>{heading}</h1>
         <p className="lead2">{lead}</p>
         {rest && <p>{rest}</p>}
         {terms.length > 0 && (
@@ -201,11 +223,12 @@ function Lesson({ module: m, i, onTerm }: { module: Module; i: number; onTerm: (
 }
 
 function Practice({ module: m }: { module: Module }) {
-  const [done, setDone] = useState<number[]>([]);
+  const done = useLearning().state.practice[m.id] ?? [];
+  const setDone = (v: number[]) => savePractice(m.id, v);
   const n = m.exercise.steps.length;
   return (
     <div className="column">
-      <h2>{m.exercise.title}</h2>
+      <h1>{m.exercise.title}</h1>
       <ol className="todo">
         {m.exercise.steps.map((s, i) => {
           const on = done.includes(i);
@@ -231,7 +254,7 @@ function Prompts({ module: m }: { module: Module }) {
   const p = m.prompts[i];
   return (
     <div className="column">
-      <h2>{p.title}</h2>
+      <h1>{p.title}</h1>
       {m.prompts.length > 1 && (
         <div className="row" role="tablist" aria-label="Örnek prompt’lar">
           {m.prompts.map((x, n) => (
@@ -241,10 +264,7 @@ function Prompts({ module: m }: { module: Module }) {
           ))}
         </div>
       )}
-      <div className="prompt-card">
-        <PromptText text={p.prompt} />
-        <CopyButton text={p.prompt} kind="dark" />
-      </div>
+      <FillPrompt key={p.title} text={p.prompt} kind="dark" />
       {p.tip && <p className="soft">{p.tip}</p>}
     </div>
   );
@@ -253,7 +273,7 @@ function Prompts({ module: m }: { module: Module }) {
 function Traps({ module: m }: { module: Module }) {
   return (
     <div className="column">
-      <h2>Bu tuzaklara düşme</h2>
+      <h1>Bu tuzaklara düşme</h1>
       <ul className="traps">
         {m.pitfalls.map((p, i) => (
           <li key={p} style={{ animationDelay: `${i * 0.12}s` }}>
@@ -262,81 +282,6 @@ function Traps({ module: m }: { module: Module }) {
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-function Quiz({ module: m, onDone }: { module: Module; onDone: () => void }) {
-  const qs = QUIZZES[m.id] ?? [];
-  const [i, setI] = useState(0);
-  const [picks, setPicks] = useState<number[]>([]);
-  const q = qs[i];
-  const pick = picks[i];
-  const answered = pick !== undefined;
-  const score = picks.filter((p, n) => p === qs[n].answer).length;
-  const over = i >= qs.length;
-
-  function choose(o: number) {
-    const all = [...picks, o];
-    setPicks(all);
-    if (all.length === qs.length) {
-      const s = all.filter((p, n) => p === qs[n].answer).length;
-      saveQuizResult(m.id, s, qs.length);
-      if (s >= QUIZ_PASS) markCompleted(m.id);
-    }
-  }
-
-  if (over)
-    return (
-      <div className="column center">
-        <p className="score">
-          {score}/{qs.length}
-        </p>
-        <h2>{score === qs.length ? 'Tam isabet' : score >= QUIZ_PASS ? 'Geçtin' : 'Az kaldı'}</h2>
-        <div className="row">
-          {score < qs.length && (
-            <button type="button" className="b big" onClick={() => (setI(0), setPicks([]))}>
-              <RotateCcw size={19} aria-hidden /> Tekrar dene
-            </button>
-          )}
-          {score >= QUIZ_PASS && (
-            <button type="button" className="b main big" onClick={onDone}>
-              Bayrağı dik <ArrowRight size={19} aria-hidden />
-            </button>
-          )}
-        </div>
-      </div>
-    );
-
-  return (
-    <div className="column quiz2">
-      <p className="dots" role="img" aria-label={`Soru ${i + 1} / ${qs.length}`}>
-        {qs.map((x, n) => (
-          <i key={x.q} className={picks[n] === undefined ? (n === i ? 'now' : '') : picks[n] === x.answer ? 'ok' : 'no'} />
-        ))}
-      </p>
-      <h2 key={i}>{q.q}</h2>
-      <ul>
-        {q.options.map((o, n) => (
-          <li key={o}>
-            <button type="button" disabled={answered} className={answered ? (n === q.answer ? 'ok' : n === pick ? 'no' : 'dim') : ''} onClick={() => choose(n)}>
-              <b>{answered && n === q.answer ? <Check size={19} strokeWidth={3} aria-hidden /> : answered && n === pick ? <X size={19} strokeWidth={3} aria-hidden /> : 'ABCD'[n]}</b>
-              <span>{o}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {answered && (
-        <div className="why" role="status">
-          <p>
-            <strong>{pick === q.answer ? 'Doğru. ' : 'Olmadı. '}</strong>
-            {q.explain}
-          </p>
-          <button type="button" className="b dark" onClick={() => setI(i + 1)}>
-            {i + 1 < qs.length ? 'Sonraki soru' : 'Sonucu gör'} <ArrowRight size={18} aria-hidden />
-          </button>
-        </div>
-      )}
     </div>
   );
 }

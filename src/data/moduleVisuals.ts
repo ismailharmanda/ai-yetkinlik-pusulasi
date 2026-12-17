@@ -1,6 +1,6 @@
 import {
   Accessibility, AppWindow, BadgeCheck, Ban, Bot, Boxes, Brain, Bug, CalendarClock, ChartColumn, CircleCheck, CircleHelp, ClipboardCheck, ClipboardList, Cloud, CloudOff, Code, Coins, Component, Container, Copy, Cpu, Database,
-  DatabaseZap, Eye, EyeOff, FileCheck, FileSearch, FileText, Flag, FlaskConical, Footprints, Gauge, GitBranch, GitPullRequest, Hammer, Handshake, HeartHandshake, Image, KeyRound, Landmark, Layers, LayoutDashboard, LayoutTemplate,
+  DatabaseZap, Eye, EyeOff, FileCheck, FileSearch, FileText, Flag, FlaskConical, Footprints, Gauge, GitBranch, Hammer, Handshake, HeartHandshake, Image, KeyRound, Landmark, Layers, LayoutDashboard, LayoutTemplate,
   ListChecks, ListOrdered, Lock, Mail, Map, MessageSquare, MessageSquareText, MessagesSquare, Mic, Mountain, MousePointerClick, PenLine, PenTool, Plug, Quote, Radio, RefreshCw, Repeat, Rocket, Ruler, Scale, Scissors, Search, Send, Server,
   ShieldAlert, ShieldCheck, Siren, Smartphone, Sprout, SquareKanban, Star, Store, Table, Tag, Target, TestTubeDiagonal, Ticket, Timer, TrendingUp, TriangleAlert, Type, Undo2, UserCheck, UserRound, Users, VenetianMask, Wallet, Wand,
   Workflow, Wrench, type LucideIcon,
