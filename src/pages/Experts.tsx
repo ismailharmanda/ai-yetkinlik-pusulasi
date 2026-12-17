@@ -1,239 +1,264 @@
+import { CalendarClock, GraduationCap, MapPin, MessagesSquare, Search, Send, UserPlus, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Icon } from '../components/Icon';
-import { Chip, Empty, ExpertCard, ModuleCard, SectionTitle } from '../components/ui';
-import { DEMO_PERSONAS } from '../data/demo';
+import { ExpertWeb } from '../components/ExpertWeb';
+import { Face } from '../components/Face';
+import { PageHead, type Tab } from '../components/PageHead';
+import { CopyButton, ModuleTile, Sheet } from '../components/parts';
 import { EXPERTS, EXPERT_BY_ID } from '../data/experts';
 import { MODULES } from '../data/modules';
-import { ROLES, ROLE_BY_ID } from '../data/roles';
 import { TAG_BY_ID } from '../data/tags';
-import type { RoleId } from '../data/types';
-import { modulesForQuery, type FindResult } from '../lib/matcher';
+import type { Expert, TagId } from '../data/types';
+import { modulesForQuery, type ExpertMatch, type FindResult } from '../lib/matcher';
 import { href, navigate } from '../lib/router';
 import { rememberQuery, useAppState } from '../lib/store';
 import { expertFinder } from '../services/expertFinder';
 
-const EXTRA_SUGGESTIONS = [
-  'Prompt injection’a karşı nasıl korunurum?',
-  'Terraform kodunu AI ile yazdırmak',
-  'Müşteri verisini AI aracına verebilir miyim?',
-  'Fine-tuning gerçekten gerekli mi?',
-  'Nereden başlamalıyım?',
+export const askTabs = (on: 'find' | 'mentor' | 'group'): Tab[] => [
+  { to: '/uzmanlar', label: 'Uzman bul', icon: MessagesSquare, on: on === 'find' },
+  { to: '/topluluk/mentor', label: 'Mentor iste', icon: UserPlus, on: on === 'mentor' },
+  { to: '/topluluk', label: 'Çalışma grubu', icon: Users, on: on === 'group' },
 ];
 
-export function Experts({ query }: { query: string }) {
-  const { profile, completed, recentQueries } = useAppState();
-  const [text, setText] = useState(query);
-  const [role, setRole] = useState<RoleId | ''>(profile?.role ?? '');
-  const [mentorsOnly, setMentorsOnly] = useState(false);
-  const [result, setResult] = useState<FindResult | null>(null);
+const AREAS: [string, TagId[]][] = [
+  ['Başlangıç', ['prompt', 'llm-basics', 'meetings', 'responsible-ai']],
+  ['Kod', ['ai-coding', 'code-review', 'backend-dev', 'legacy', 'docs', 'frontend-ai']],
+  ['Mobil', ['mobile-ai', 'on-device']],
+  ['AI sistemleri', ['llm-api', 'rag', 'agents', 'evals', 'ml-basics']],
+  ['Veri', ['sql-data', 'ml-basics']],
+  ['Test ve güvenlik', ['testing-ai', 'test-automation', 'llm-security']],
+  ['Analiz ve proje', ['requirements', 'process', 'use-case', 'project-mgmt', 'ai-projects', 'cost']],
+  ['Tasarım', ['ai-ux', 'accessibility', 'ux-research', 'design-gen']],
+  ['Altyapı', ['iac', 'observability', 'llmops']],
+];
+const TRY = ['Playwright testlerini AI ile nasıl yazdırırım?', 'Müşteri verisini AI’a verebilir miyim?', 'RAG için hangi veritabanı?', 'Nereden başlamalıyım?'];
 
-  useEffect(() => setText(query), [query]);
+export function Experts({ query }: { query: string }) {
+  const { profile, completed } = useAppState();
+  const [text, setText] = useState(query);
+  const [result, setResult] = useState<FindResult | null>(null);
+  const [sel, setSel] = useState('');
 
   useEffect(() => {
-    let alive = true;
+    setText(query);
+    let live = true;
     if (!query.trim()) {
       setResult(null);
       return;
     }
     rememberQuery(query);
-    expertFinder.findExperts(query, { role: role || undefined, mentorsOnly, limit: 5 }).then((r) => alive && setResult(r));
+    expertFinder.findExperts(query, { role: profile?.role, limit: 5 }).then((r) => {
+      if (!live) return;
+      setResult(r);
+      setSel(r.matches[0]?.expert.id ?? '');
+    });
     return () => {
-      alive = false;
+      live = false;
     };
-  }, [query, role, mentorsOnly]);
+  }, [query, profile?.role]);
 
   const related = useMemo(() => (query.trim() ? modulesForQuery(MODULES, query, 3) : []), [query]);
-  const suggestions = [...DEMO_PERSONAS.map((p) => p.question), ...EXTRA_SUGGESTIONS];
+  const match = result?.matches.find((m) => m.expert.id === sel);
 
   return (
-    <div className="page">
-      <h1>Kime sorayım?</h1>
-      <p className="lead">Takıldığın konuyu kendi cümlelerinle yaz. Pusula konuyu tanır, o alanda deneyimli kişileri neden önerdiğini göstererek sıralar.</p>
-
-      <form
-        className="card finder"
-        onSubmit={(e) => {
-          e.preventDefault();
-          navigate(href('/uzmanlar', { q: text.trim() || undefined }));
-        }}
-      >
-        <div className="search-row">
-          <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="ör. RAG için hangi vektör veritabanını seçmeliyim?" aria-label="Sorun ya da konu" autoComplete="off" autoFocus={!query} />
-          <button className="btn btn-primary" type="submit">
-            <Icon name="search" size={16} /> Bul
+    <>
+      <PageHead title="Kime sorayım?" tabs={askTabs('find')}>
+        <form
+          className="ask-line ask-head"
+          onSubmit={(e) => {
+            e.preventDefault();
+            navigate(href('/uzmanlar', { q: text.trim() || undefined }));
+          }}
+        >
+          <input id="ask-q" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Takıldığın şeyi yaz" aria-label="Sorun" autoComplete="off" />
+          <button className="b main big" type="submit" aria-label="Bul">
+            <Search size={20} aria-hidden /> <span>Bul</span>
           </button>
-        </div>
-        <div className="finder-filters">
-          <label className="inline-field">
-            <span>Rolüm</span>
-            <select value={role} onChange={(e) => setRole(e.target.value as RoleId | '')}>
-              <option value="">Fark etmez</option>
-              {ROLES.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="toggle">
-            <input type="checkbox" checked={mentorsOnly} onChange={(e) => setMentorsOnly(e.target.checked)} />
-            <span>Yalnızca mentorluk verenler</span>
-          </label>
-        </div>
-        {!query && (
-          <div className="suggestions">
-            {(recentQueries.length ? recentQueries : suggestions).map((s) => (
-              <a key={s} className="suggestion" href={href('/uzmanlar', { q: s })}>
-                {s}
-              </a>
-            ))}
-          </div>
-        )}
-      </form>
+        </form>
+      </PageHead>
+
+      {!query && <Everyone />}
 
       {query && result && (
-        <>
-          {result.tags.length > 0 ? (
-            <div className="detected">
-              <span className="muted small">Tanınan konular:</span>
-              {result.tags.map((t) => (
-                <Chip key={t.tag} tone="primary" title={`“${t.matched}” ifadesinden`}>
-                  {t.label}
-                </Chip>
-              ))}
+        <div className="wrap band">
+          {result.matches.length > 0 && result.tags.length > 0 ? (
+            <div className="found">
+              <ExpertWeb key={query} result={result} selected={sel} onSelect={setSel} />
+              {match && <Person key={sel} expert={match.expert} match={match} query={query} />}
             </div>
           ) : (
-            <div className="notice">
-              <Icon name="alert" size={16} />
-              <span>Bu soruda bilinen bir konu başlığı tanıyamadım; profillerde geçen kelimelere göre arıyorum. Daha belirgin bir ifade dene (ör. “test otomasyonu”, “RAG”, “KVKK”).</span>
+            <div className="found">
+              <div className="stack">
+                <h2>Konuyu tam çıkaramadım</h2>
+                <p>Biraz daha belirgin yaz ya da topluluk liderine sor.</p>
+                <div className="row">
+                  {TRY.slice(0, 3).map((t) => (
+                    <a key={t} className="tag" href={href('/uzmanlar', { q: t })}>
+                      {t}
+                    </a>
+                  ))}
+                </div>
+              </div>
+              <Person expert={result.matches[0]?.expert ?? EXPERT_BY_ID['nazli-gunes']} match={result.matches[0]} query={query} />
             </div>
           )}
-
-          {result.matches.length > 0 ? (
-            <div className="expert-list">
-              {result.matches.map((m, i) => {
-                const isTop = i === 0 && !m.relatedOnly;
-                const firstAlt = m.relatedOnly && (i === 0 || !result.matches[i - 1].relatedOnly);
-                return (
-                  <div key={m.expert.id} className={isTop ? 'top-match' : ''}>
-                    {isTop && (
-                      <span className="top-label">
-                        <Icon name="sparkle" size={13} /> En uygun kişi
-                      </span>
-                    )}
-                    {firstAlt && <p className="alt-label">Yakın konularda deneyimli kişiler</p>}
-                    <ExpertCard expert={m.expert} match={m} query={query} />
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <Empty icon="users" title="Uygun uzman bulunamadı">
-              <p className="muted">Sorunu AI Community kanalına yaz ya da nereden başlayacağını bilmiyorsan topluluk liderine danış.</p>
-              <ExpertCard expert={EXPERT_BY_ID['nazli-gunes']} compact />
-            </Empty>
-          )}
-
           {related.length > 0 && (
-            <section>
-              <SectionTitle>Bu konuda öğrenme modülleri</SectionTitle>
-              <div className="module-list">
+            <section className="stack learn-it">
+              <h2>Ya da kendin öğren</h2>
+              <div className="tiles">
                 {related.map((m) => (
-                  <ModuleCard key={m.id} module={m} done={completed.includes(m.id)} />
+                  <ModuleTile key={m.id} module={m} done={completed.includes(m.id)} />
                 ))}
               </div>
             </section>
           )}
-        </>
+        </div>
       )}
+    </>
+  );
+}
 
-      {!query && <AllExperts />}
+function Everyone() {
+  const [area, setArea] = useState(-1);
+  const tags = area < 0 ? null : AREAS[area][1];
+  const strong = (e: Expert) => !tags || e.skills.some((s) => tags.includes(s.tag) && s.level > 1);
+  const top = (e: Expert) => TAG_BY_ID[(tags && e.skills.filter((s) => tags.includes(s.tag)).sort((a, b) => b.level - a.level)[0]?.tag) || e.skills[0].tag]?.label;
+  return (
+    <div className="wrap band stack">
+      <div className="scroller">
+        {TRY.map((t) => (
+          <a key={t} className="tag" href={href('/uzmanlar', { q: t })}>
+            {t}
+          </a>
+        ))}
+      </div>
+      <h2>Ekibi tanı</h2>
+      <div className="scroller" role="group" aria-label="Alan">
+        {['Herkes', ...AREAS.map(([n]) => n)].map((n, i) => (
+          <button type="button" key={n} className={`tag ${area === i - 1 ? 'on' : ''}`} aria-pressed={area === i - 1} onClick={() => setArea(i - 1)}>
+            {n}
+          </button>
+        ))}
+      </div>
+      <ul className="everyone">
+        {[...EXPERTS].sort((a, b) => Number(strong(b)) - Number(strong(a))).map((e) => (
+          <li key={e.id} className={strong(e) ? '' : 'away'}>
+            <a href={href(`/uzman/${e.id}`)}>
+              <Face id={e.id} size={112} />
+              <strong>{e.name}</strong>
+              <small>{top(e)}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="soft small">Kişiler kurgusaldır. Gerçek çalışan dizini bu sürümde yok.</p>
     </div>
   );
 }
 
-function AllExperts() {
-  const [tag, setTag] = useState<string>('');
-  const tags = useMemo(() => [...new Set(EXPERTS.flatMap((e) => e.skills.map((s) => s.tag)))].sort((a, b) => (TAG_BY_ID[a]?.label ?? a).localeCompare(TAG_BY_ID[b]?.label ?? b, 'tr')), []);
-  const list = tag ? EXPERTS.filter((e) => e.skills.some((s) => s.tag === tag)).sort((a, b) => (b.skills.find((s) => s.tag === tag)?.level ?? 0) - (a.skills.find((s) => s.tag === tag)?.level ?? 0)) : EXPERTS;
+const LEVEL = ['', 'Bilgili', 'Deneyimli', 'Uzman'];
 
+/** Kişi kartı: yüz, güçlü konular (çubuk), ne zaman, tek eylem. */
+function Person({ expert: e, match, query }: { expert: Expert; match?: ExpertMatch; query?: string }) {
+  const [draft, setDraft] = useState(false);
+  const skills = [...e.skills].sort((a, b) => Number(match?.matchedTags.includes(b.tag)) - Number(match?.matchedTags.includes(a.tag)) || b.level - a.level).slice(0, 4);
   return (
-    <section>
-      <SectionTitle>Tüm uzmanlar ({list.length})</SectionTitle>
-      <div className="notice subtle">
-        <Icon name="alert" size={16} />
-        <span>MVP sürümünde uzman kartları sentetiktir (kurgusal kişiler). Gerçek çalışan dizini bu sürümün kapsamı dışında.</span>
-      </div>
-      <div className="filter-chips" role="group" aria-label="Konuya göre filtrele">
-        <button type="button" className={`chip ${tag === '' ? 'chip-primary' : 'chip-neutral'}`} onClick={() => setTag('')}>
-          Hepsi
-        </button>
-        {tags.map((t) => (
-          <button type="button" key={t} className={`chip ${tag === t ? 'chip-primary' : 'chip-neutral'}`} onClick={() => setTag(t)}>
-            {TAG_BY_ID[t]?.label ?? t}
-          </button>
+    <article className="person">
+      <header>
+        <Face id={e.id} size={120} />
+        <div>
+          <h2>
+            <a href={href(`/uzman/${e.id}`)}>{e.name}</a>
+          </h2>
+          <p>{e.title}</p>
+        </div>
+      </header>
+      <ul className="skill">
+        {skills.map((s) => (
+          <li key={s.tag} className={match?.matchedTags.includes(s.tag) ? 'hit' : ''}>
+            <span>{TAG_BY_ID[s.tag]?.label}</span>
+            <i role="img" aria-label={LEVEL[s.level]}>
+              {[1, 2, 3].map((n) => (
+                <b key={n} className={n <= s.level ? 'on' : ''} />
+              ))}
+            </i>
+          </li>
         ))}
+      </ul>
+      <p className="facts2">
+        <span>
+          <CalendarClock size={18} aria-hidden /> {e.availability}
+        </span>
+        <span>
+          <MapPin size={18} aria-hidden /> {e.location}
+        </span>
+        {e.mentoring && (
+          <span>
+            <GraduationCap size={18} aria-hidden /> Mentor
+          </span>
+        )}
+      </p>
+      <button type="button" className="b main big" onClick={() => setDraft(true)}>
+        <Send size={19} aria-hidden /> Mesaj hazırla
+      </button>
+      <small className="soft">Kurgusal kişi</small>
+      {draft && <Draft expert={e} match={match} query={query} onClose={() => setDraft(false)} />}
+    </article>
+  );
+}
+
+function Draft({ expert: e, match, query, onClose }: { expert: Expert; match?: ExpertMatch; query?: string; onClose: () => void }) {
+  const topic = TAG_BY_ID[match?.matchedTags[0] ?? e.skills[0].tag]?.label;
+  const [text, setText] = useState(
+    [`Merhaba ${e.name.split(' ')[0]},`, '', query ? `Sorum: ${query}` : `${topic} konusunda fikrini almak istiyorum.`, 'Denediğim: ', 'Takıldığım yer: ', '', `${e.availability} uygun olursan 15 dakika konuşabilir miyiz?`].join('\n'),
+  );
+  return (
+    <Sheet title="Mesajın hazır" onClose={onClose}>
+      <div className="stack">
+        <textarea id="taslak" rows={9} value={text} onChange={(ev) => setText(ev.target.value)} aria-label="Mesaj taslağı" />
+        <p className="soft small">Müşteri adı ve kişisel veri yazma.</p>
+        <CopyButton text={text} label="Kopyala, Teams’e yapıştır" kind="main big" />
       </div>
-      <div className="grid grid-2">
-        {list.map((e) => (
-          <ExpertCard key={e.id} expert={e} />
-        ))}
-      </div>
-    </section>
+    </Sheet>
   );
 }
 
 export function ExpertDetail({ id }: { id?: string }) {
   const { completed } = useAppState();
-  const expert = id ? EXPERT_BY_ID[id] : undefined;
-  if (!expert) {
-    return (
-      <div className="page narrow">
-        <Empty title="Uzman bulunamadı">
-          <a className="btn btn-primary" href={href('/uzmanlar')}>
-            Uzmanlara dön
-          </a>
-        </Empty>
-      </div>
-    );
-  }
-  const skillTags = new Set(expert.skills.filter((s) => s.level >= 2).map((s) => s.tag));
-  const modules = MODULES.filter((m) => skillTags.has(m.tags[0])).sort((a, b) => a.level - b.level).slice(0, 6);
-
+  const e = id ? EXPERT_BY_ID[id] : undefined;
+  if (!e) return <PageHead title="Bu kişi haritada yok" tabs={askTabs('find')} />;
+  const strong = new Set(e.skills.filter((s) => s.level >= 2).map((s) => s.tag));
+  const modules = MODULES.filter((m) => strong.has(m.tags[0]))
+    .sort((a, b) => a.level - b.level)
+    .slice(0, 6);
   return (
-    <div className="page narrow">
-      <a className="back-link" href={href('/uzmanlar')}>
-        <Icon name="arrowLeft" size={14} /> Uzmanlar
-      </a>
-      <ExpertCard expert={expert} />
-      <div className="card">
-        <h2 className="h-section">Hakkında</h2>
-        <p>{expert.bio}</p>
-        <dl className="facts">
-          <div>
-            <dt>Yardımcı olduğu roller</dt>
-            <dd>{expert.roles.map((r) => ROLE_BY_ID[r].short).join(', ')}</dd>
+    <>
+      <PageHead title={e.name} text={`${e.title}, ${e.unit}`} tabs={askTabs('find')} />
+      <div className="wrap band">
+        <div className="found even">
+          <Person expert={e} />
+          <div className="stack">
+            <h2>Bana sor</h2>
+            <ul className="bubbles">
+              {e.askMe.map((a, i) => (
+                <li key={a} style={{ animationDelay: `${0.15 + i * 0.15}s` }}>
+                  {a}
+                </li>
+              ))}
+            </ul>
+            <p>{e.bio}</p>
           </div>
-          <div>
-            <dt>Diller</dt>
-            <dd>{expert.languages.join(', ')}</dd>
-          </div>
-          <div>
-            <dt>Mentorluk</dt>
-            <dd>{expert.mentoring ? 'Yeni mentee kabul ediyor' : 'Şu an mentee kabul etmiyor; sorularına açık'}</dd>
-          </div>
-        </dl>
+        </div>
+        {modules.length > 0 && (
+          <section className="stack learn-it">
+            <h2>Anlattığı konular</h2>
+            <div className="tiles">
+              {modules.map((m) => (
+                <ModuleTile key={m.id} module={m} done={completed.includes(m.id)} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
-      {modules.length > 0 && (
-        <section>
-          <SectionTitle>Konularıyla ilgili modüller</SectionTitle>
-          <div className="module-list">
-            {modules.map((m) => (
-              <ModuleCard key={m.id} module={m} done={completed.includes(m.id)} />
-            ))}
-          </div>
-        </section>
-      )}
-    </div>
+    </>
   );
 }
