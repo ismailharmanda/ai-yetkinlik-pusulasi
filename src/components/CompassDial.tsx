@@ -24,7 +24,7 @@ function petal(i: number, r: number) {
   return `M${C} ${C}L${a}A${r} ${r} 0 0 1 ${b}Z`;
 }
 
-export function CompassDial({ self, earned, point, onPick, picked }: { self: Record<AxisId, number> | null; earned: Record<AxisId, number>; point: AxisId; picked?: AxisId; onPick?: (a: AxisId) => void }) {
+export function CompassDial({ self, earned, point, onPick, picked }: { self: Record<AxisId, number> | null; earned: Record<AxisId, number>; point: AxisId | null; picked?: AxisId; onPick?: (a: AxisId) => void }) {
   const len = (v: number) => 30 + (Math.min(3, v) / 3) * (R - 30);
   const to = AXES.findIndex((a) => a.id === point);
   return (
@@ -50,7 +50,7 @@ export function CompassDial({ self, earned, point, onPick, picked }: { self: Rec
           </g>
         );
       })}
-      <g className="dial-needle" style={{ '--to': `${(to * 360) / AXES.length}deg` } as React.CSSProperties}>
+      <g className={`dial-needle ${point ? '' : 'idle'}`} style={{ '--to': `${(to * 360) / AXES.length}deg` } as React.CSSProperties}>
         <path d={`M${C} ${C - 124}L${C + 14} ${C}H${C - 14}Z`} fill="#ff6a2b" stroke="var(--surface)" strokeWidth="3" />
         <path d={`M${C} ${C + 62}L${C + 14} ${C}H${C - 14}Z`} fill="var(--ink)" stroke="var(--surface)" strokeWidth="3" />
       </g>
