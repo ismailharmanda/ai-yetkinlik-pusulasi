@@ -82,7 +82,7 @@ export function Landscape({ progress }: { progress?: number }) {
   const [w, h] = L.box;
   const tour = progress === undefined && !calm();
   return (
-    <svg className="land" viewBox={`0 0 ${w} ${h}`} aria-label="Uygulamanın haritası: dört yer, dört tabela" role="group">
+    <svg className="land" viewBox={progress !== undefined && L === WIDE ? '0 46 1200 590' : `0 0 ${w} ${h}`} aria-label="Uygulamanın haritası: dört yer, dört tabela" role="group">
       <defs>
         <linearGradient id="g-lake" x2="0" y2="1">
           <stop stopColor="var(--s-water)" />
@@ -143,7 +143,7 @@ function Cloud({ x, y, s }: { x: number; y: number; s: number }) {
   return <path transform={`translate(${x} ${y}) scale(${s})`} d="M-70 20C-84-4-50-18-36-8-28-36 14-38 24-12 44-26 74-10 62 12 78 14 76 26 66 28H-58C-66 28-70 26-70 20Z" />;
 }
 
-function Peak({ at: [x, y, s] }: { at: [number, number, number] }) {
+export function Peak({ at: [x, y, s] }: { at: [number, number, number] }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <path d="M-330 300C-220 250-150 170-90 90-60 50-30 4 0 0 34 4 60 60 100 120 160 200 240 260 320 300Z" fill="var(--s-peak)" />
@@ -286,6 +286,14 @@ function Walker({ trail, progress, tour }: { trail: string; progress?: number; t
 
   return (
     <g ref={g}>
+      <Hiker />
+    </g>
+  );
+}
+
+export function Hiker() {
+  return (
+    <>
       <ellipse cx="0" cy="2" rx="13" ry="4" fill="#000" opacity=".2" />
       <g className="walk">
         <path className="leg" d="M0-14V0" stroke="#10231b" strokeWidth="6" strokeLinecap="round" />
@@ -295,7 +303,7 @@ function Walker({ trail, progress, tour }: { trail: string; progress?: number; t
         <circle cx="1" cy="-37" r="8.500" fill="#f3c9a5" />
         <path d="M-8-38C-8-50 11-50 10-38L16-37C9-41-2-40-8-38Z" fill="#2c86bd" />
       </g>
-    </g>
+    </>
   );
 }
 
