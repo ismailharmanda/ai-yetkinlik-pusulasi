@@ -130,7 +130,8 @@ function Everyone() {
   const top = (e: Expert) => TAG_BY_ID[(tags && e.skills.filter((s) => tags.includes(s.tag)).sort((a, b) => b.level - a.level)[0]?.tag) || e.skills[0].tag]?.label;
   return (
     <div className="wrap band stack">
-      <div className="scroller">
+      <div className="scroller tries">
+        <b>Örneğin</b>
         {TRY.map((t) => (
           <a key={t} className="tag" href={href('/uzmanlar', { q: t })}>
             {t}
@@ -274,6 +275,11 @@ export function ExpertDetail({ id }: { id?: string }) {
       <header className="head who">
         <Contours />
         <div className="wrap">
+          <div className="crumbs">
+            <button type="button" className="b ghost" onClick={() => (history.length > 1 ? history.back() : navigate(href('/uzmanlar')))}>
+              <ArrowLeft size={18} aria-hidden /> Geri
+            </button>
+          </div>
           <Face id={e.id} name={e.name} size={184} />
           <div>
             <h1>{e.name}</h1>
@@ -281,9 +287,6 @@ export function ExpertDetail({ id }: { id?: string }) {
               {e.title}, {e.unit}
             </p>
           </div>
-          <button type="button" className="b ghost" onClick={() => (history.length > 1 ? history.back() : navigate(href('/uzmanlar')))}>
-            <ArrowLeft size={18} aria-hidden /> Geri
-          </button>
         </div>
       </header>
       <div className="wrap band">

@@ -8,7 +8,7 @@ import { rolesText, WorkshopCard } from '../components/WorkshopCard';
 import { shortTitle } from '../data/visuals';
 import { href, navigate } from '../lib/router';
 import { removeWorkshopItem } from '../lib/store';
-import { browse, KIND, messageFor, type Shown } from '../lib/workshop';
+import { KIND, messageFor, related, type Shown } from '../lib/workshop';
 import { filePath, hasFile, itemFile } from '../lib/workshopItem';
 import { approveItem, isRemote, reloadWorkshop, takeDownItem, useSession, useWorkshop } from '../services/live';
 
@@ -27,22 +27,24 @@ export function WorkshopDetail({ id }: { id: string }) {
     return stale ? <PageHead title="Bu öğeye şu an ulaşılamıyor" text="Bağlantın gelince tekrar dene." /> : <Signpost title="Bu öğe atölyede yok" text="Kaldırılmış ya da adı değişmiş olabilir." />;
   }
   const K = KIND[i.kind];
-  const similar = browse(items, { kind: i.kind, prefer: i.roles[0] }).filter((x) => x.id !== i.id && !x.mine).slice(0, 3);
+  const similar = related(items, i);
   return (
     <>
       <header className="head item-head" style={{ background: K.color }}>
         <Contours />
         <div className="wrap">
-          <div>
-            <a className="item-kind" href={href('/atolye', { tur: i.kind })}>
-              <K.icon size={20} aria-hidden /> {K.name}
+          <div className="crumbs">
+            <button type="button" className="b ghost" onClick={back}>
+              <ArrowLeft size={18} aria-hidden /> Geri
+            </button>
+            <a className="b ghost" href={href('/atolye', { tur: i.kind })}>
+              <K.icon size={18} aria-hidden /> {K.name}
             </a>
+          </div>
+          <div>
             <h1>{i.title}</h1>
             <p>{i.does}</p>
           </div>
-          <button type="button" className="b ghost" onClick={back}>
-            <ArrowLeft size={18} aria-hidden /> Geri
-          </button>
         </div>
       </header>
       {i.mine && <Waiting item={i} />}
@@ -109,7 +111,7 @@ export function WorkshopDetail({ id }: { id: string }) {
       </div>
       {similar.length > 0 && (
         <section className="wrap stack similar">
-          <h2>Benzerleri</h2>
+          <h2>Bunlar da işine yarayabilir</h2>
           <div className="wcards">
             {similar.map((x) => (
               <WorkshopCard key={x.id} item={x} />

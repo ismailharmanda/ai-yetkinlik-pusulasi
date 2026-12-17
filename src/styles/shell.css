@@ -22,8 +22,10 @@ main > * { animation: fade 0.3s; }
 /* Her ekranın başlığı: tam genişlikte arazi rengi */
 .head { position: relative; overflow: clip; background: var(--place); }
 .head .wrap { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; padding-block: clamp(26px, 4vw, 46px); }
-.head p { max-width: 46ch; margin-top: 8px; font-size: 1.06rem; }
+.head p { max-width: 46ch; margin-top: 8px; font-size: 1.06rem; text-wrap: balance; }
+.head .crumbs { display: flex; gap: 8px; width: 100%; }
 .head .contours { position: absolute; right: -60px; top: -90px; width: 520px; height: 420px; opacity: 0.35; color: var(--ink); }
+@media (max-width: 700px) { .head .contours { right: -240px; opacity: 0.25; } }
 .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .tabs a { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-radius: 12px; font-weight: 650; text-decoration: none; background: color-mix(in srgb, var(--surface) 45%, transparent); }
 .tabs a[aria-current] { background: var(--ink); color: var(--bg); }
