@@ -98,10 +98,15 @@ export function browse(all: Shown[], { kind, role, q = '', prefer }: Filter): Sh
   const near = role ?? prefer;
   const rank = (i: Shown) => (i.roles.includes(near!) ? 0 : i.roles.length === 0 ? 1 : 2);
   const order = (i: Shown) => (FIRST.indexOf(i.title) + FIRST.length + 1) % (FIRST.length + 1);
-  list.sort((a, b) => (near ? rank(a) - rank(b) : order(a) - order(b)));
+  // Aramada adı tutan, yalnızca içinde geçenden önce gelir
+  const named = (i: Shown) => {
+    const t = contentTokens(i.title);
+    return words.length && words.every((w) => t.some((h) => h.startsWith(w))) ? 0 : 1;
+  };
+  list.sort((a, b) => named(a) - named(b) || (near ? rank(a) - rank(b) : order(a) - order(b)));
   const own = list.filter((i) => i.mine || i.pending);
   const rest = list.filter((i) => !i.mine && !i.pending);
-  return [...own, ...(kind ? rest : mix(rest))];
+  return [...own, ...(kind || words.length ? rest : mix(rest))];
 }
 
 /** Kartta görünen örnek: prompt'un asıl görevi ya da AI'a söylenecek cümle */

@@ -66,6 +66,13 @@ describe('göz atma', () => {
     expect(browse(ALL, { q: 'zzzz' })).toEqual([]);
   });
 
+  it('aramada adı tutan önce gelir', () => {
+    const list = browse(ALL, { q: 'test', prefer: 'frontend' });
+    const named = list.map((i) => /\btest/i.test(i.title));
+    expect(named.indexOf(false)).toBeGreaterThan(5);
+    expect(named.lastIndexOf(true)).toBeLessThan(named.indexOf(false));
+  });
+
   it('benim eklediğim en başta durur', () => {
     const mine: WorkshopItem = { id: 'benim', kind: 'prompt', title: 'Benim prompt', does: 'Deneme için yazılmış bir prompt.', roles: [], body: 'Şunu [konu] için özetle lütfen.', by: 'Deneme', added: '2026-12-17' };
     expect(browse(allItems(FILES, [mine]), {})[0]).toMatchObject({ id: 'benim', mine: true });
