@@ -5,6 +5,7 @@ import { registerServiceWorker } from './lib/offline';
 import './styles/legacy.css';
 import './styles/base.css';
 import './styles/shell.css';
+import './styles/home.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
