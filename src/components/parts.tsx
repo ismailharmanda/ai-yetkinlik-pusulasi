@@ -77,7 +77,7 @@ export function CopyButton({ text, label = 'Kopyala', kind = '' }: { text: strin
     return () => clearTimeout(t);
   }, [copied]);
   return (
-    <button type="button" className={`b ${kind}`} onClick={async () => setCopied(await copyText(text))}>
+    <button type="button" className={`b ${kind}`} disabled={!text.trim()} onClick={async () => setCopied(await copyText(text))}>
       {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />} {copied ? 'Kopyalandı' : label}
     </button>
   );

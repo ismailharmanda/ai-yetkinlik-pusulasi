@@ -20,7 +20,7 @@
 @media (min-width: 900px) { .builder2 .wrap { grid-template-columns: 1fr 1fr; gap: 48px; } }
 .builder-in { display: flex; flex-direction: column; gap: 18px; }
 .parts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.parts button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 58px; padding: 6px; border: 0; border-radius: 17px; color: var(--ink); font: 700 1.1rem var(--display); opacity: 0.55; transition: opacity 0.2s, transform 0.2s var(--ease); }
+.parts button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 58px; padding: 6px; border: 0; border-radius: 17px; color: var(--ink); font: 700 1.1rem var(--display); opacity: 0.78; transition: opacity 0.2s, transform 0.2s var(--ease); }
 .parts button:hover { opacity: 0.85; }
 .parts [aria-selected='true'] { opacity: 1; transform: translateY(-4px); }
 .builder-in .field { font: 700 1.5rem/1.2 var(--display); gap: 12px; }
