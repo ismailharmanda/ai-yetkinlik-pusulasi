@@ -26,6 +26,8 @@ export interface WorkshopItem {
   added: string;
   /** Deneyip onaylayan kişi */
   checkedBy?: string;
+  /** Sunucuda onay bekliyor; yalnızca ekleyen ve onaylayan görür */
+  pending?: boolean;
 }
 
 /** Gerçek bir anahtar, parola, kimlik ya da iletişim bilgisi gibi duran metinler. */

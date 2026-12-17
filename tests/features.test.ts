@@ -19,6 +19,7 @@ const baseState = (p: Partial<AppState> = {}): AppState => ({
   quizResults: {},
   notes: {},
   savedPrompts: [],
+  workshop: [],
   practice: {},
   assessment: null,
   seenBadges: [],

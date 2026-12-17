@@ -53,12 +53,13 @@ const FROM_MODULES: Shown[] = MODULES.flatMap((m) =>
   })),
 );
 
-export const WORKSHOP: Shown[] = [...FILES, ...FROM_MODULES];
-
-export const findItem = (id: string | undefined, mine: WorkshopItem[]): Shown | undefined => {
-  const own = mine.find((i) => i.id === id);
-  return own ? { ...own, mine: true } : WORKSHOP.find((i) => i.id === id);
-};
+/** Bu cihazda bekleyenler, yayındakiler ve derslerdeki prompt'lar. Aynı kimlik bir kez görünür. */
+export function allItems(published: WorkshopItem[], mine: WorkshopItem[] = []): Shown[] {
+  const out = new Map<string, Shown>();
+  for (const i of mine) if (!published.some((p) => p.id === i.id)) out.set(i.id, { ...i, mine: true });
+  for (const i of [...published, ...FROM_MODULES]) if (!out.has(i.id)) out.set(i.id, i);
+  return [...out.values()];
+}
 
 export interface Filter {
   kind?: Kind | null;
@@ -74,9 +75,8 @@ function mix(list: Shown[]): Shown[] {
   return out;
 }
 
-export function browse({ kind, role, q = '' }: Filter, mine: WorkshopItem[] = []): Shown[] {
+export function browse(all: Shown[], { kind, role, q = '' }: Filter): Shown[] {
   const words = contentTokens(q);
-  const all: Shown[] = [...mine.map((i) => ({ ...i, mine: true })), ...WORKSHOP.filter((w) => !mine.some((m) => m.id === w.id))];
   const list = all.filter((i) => {
     if (kind && i.kind !== kind) return false;
     if (role && i.roles.length > 0 && !i.roles.includes(role)) return false;
@@ -86,7 +86,7 @@ export function browse({ kind, role, q = '' }: Filter, mine: WorkshopItem[] = []
   });
   // Role özel olan, herkese açık olandan önce gelir
   if (role) list.sort((a, b) => Number(b.roles.includes(role)) - Number(a.roles.includes(role)));
-  const own = list.filter((i) => i.mine);
-  const rest = list.filter((i) => !i.mine);
+  const own = list.filter((i) => i.mine || i.pending);
+  const rest = list.filter((i) => !i.mine && !i.pending);
   return [...own, ...(kind ? rest : mix(rest))];
 }

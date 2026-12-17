@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { RoleId } from '../data/types';
 import type { Profile } from './route';
+import type { WorkshopItem } from './workshopItem';
 
 // Kullanıcı durumu yalnızca bu cihazda (localStorage) tutulur. Sunucu yok, hesap yok.
 // Tarayıcı depolamaya izin vermezse (gizli pencere vb.) uygulama bellekte çalışmaya devam eder.
@@ -41,6 +42,8 @@ export interface AppState {
   quizResults: Record<string, QuizResult>;
   notes: Record<string, string>;
   savedPrompts: SavedPrompt[];
+  /** Atölyeye eklenmek üzere bu cihazda hazırlananlar */
+  workshop: WorkshopItem[];
   /** Uygulama adımlarında işaretlenenler (modül id → adım sıraları) */
   practice: Record<string, number[]>;
   /** Yetkinlik değerlendirmesi cevapları (soru id → 0–3) */
@@ -59,6 +62,7 @@ const EMPTY: AppState = {
   quizResults: {},
   notes: {},
   savedPrompts: [],
+  workshop: [],
   practice: {},
   assessment: null,
   seenBadges: [],
@@ -194,6 +198,14 @@ export function removeSavedPrompt(id: string) {
   setState((s) => ({ ...s, savedPrompts: s.savedPrompts.filter((p) => p.id !== id) }));
 }
 
+export function saveWorkshopItem(item: WorkshopItem) {
+  setState((s) => ({ ...s, workshop: [item, ...s.workshop.filter((i) => i.id !== item.id)] }));
+}
+
+export function removeWorkshopItem(id: string) {
+  setState((s) => ({ ...s, workshop: s.workshop.filter((i) => i.id !== id) }));
+}
+
 export function saveAssessment(answers: Record<string, number>) {
   setState((s) => ({ ...s, assessment: { answers, at: new Date().toISOString() } }));
 }
@@ -235,6 +247,7 @@ export function importState(json: string): boolean {
       quizResults: isRecord(parsed.quizResults) ? (parsed.quizResults as AppState['quizResults']) : {},
       notes: isRecord(parsed.notes) ? (parsed.notes as AppState['notes']) : {},
       savedPrompts: Array.isArray(parsed.savedPrompts) ? parsed.savedPrompts : [],
+      workshop: Array.isArray(parsed.workshop) ? parsed.workshop : [],
       practice: isRecord(parsed.practice) ? (parsed.practice as AppState['practice']) : {},
       assessment: isRecord(parsed.assessment) ? (parsed.assessment as AppState['assessment']) : null,
       seenBadges: Array.isArray(parsed.seenBadges) ? parsed.seenBadges : [],

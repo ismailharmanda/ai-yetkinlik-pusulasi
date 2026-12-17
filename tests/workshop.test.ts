@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ROLES } from '../src/data/roles';
-import { browse, FILES, findItem, WORKSHOP } from '../src/lib/workshop';
+import { allItems, browse, FILES } from '../src/lib/workshop';
 import { filePath, hasSecret, KIND_IDS, problems, slug, type WorkshopItem } from '../src/lib/workshopItem';
 
 const roleIds = new Set<string>(ROLES.map((r) => r.id));
+const ALL = allItems(FILES);
 const paths = Object.keys(import.meta.glob('../src/data/atolye/*.json'));
 
 describe('atölye dosyaları', () => {
@@ -16,35 +17,36 @@ describe('atölye dosyaları', () => {
 
   it('dosya adı öğenin kimliğiyle aynı, kimlikler tekil', () => {
     expect(paths.map((p) => p.split('/').pop()!.replace('.json', '')).sort()).toEqual(FILES.map((i) => i.id).sort());
-    expect(new Set(WORKSHOP.map((i) => i.id)).size).toBe(WORKSHOP.length);
+    expect(new Set(ALL.map((i) => i.id)).size).toBe(ALL.length);
   });
 
   it('her türden örnek var', () => {
-    for (const k of KIND_IDS) expect(browse({ kind: k }).length).toBeGreaterThan(2);
+    for (const k of KIND_IDS) expect(browse(ALL, { kind: k }).length).toBeGreaterThan(2);
   });
 });
 
 describe('göz atma', () => {
   it('rol seçince başka role özel olanlar gelmez, ortak olanlar kalır', () => {
-    const list = browse({ role: 'pm' });
+    const list = browse(ALL, { role: 'pm' });
     expect(list.every((i) => i.roles.length === 0 || i.roles.includes('pm'))).toBe(true);
     expect(list.some((i) => i.roles.length === 0)).toBe(true);
   });
 
   it('süzgeçsiz ilk ekranda bütün türler görünür', () => {
-    expect(new Set(browse({}).slice(0, 10).map((i) => i.kind)).size).toBe(KIND_IDS.length);
+    expect(new Set(browse(ALL, {}).slice(0, 10).map((i) => i.kind)).size).toBe(KIND_IDS.length);
   });
 
   it('arama başlıkta ve açıklamada bulur', () => {
-    expect(browse({ q: 'kötü haber' })[0].title).toBe('Kötü haber e-postası');
-    expect(browse({ q: 'jira' }).some((i) => i.id === 'atlassian-mcp')).toBe(true);
-    expect(browse({ q: 'zzzz' })).toEqual([]);
+    expect(browse(ALL, { q: 'kötü haber' })[0].title).toBe('Kötü haber e-postası');
+    expect(browse(ALL, { q: 'jira' }).some((i) => i.id === 'atlassian-mcp')).toBe(true);
+    expect(browse(ALL, { q: 'zzzz' })).toEqual([]);
   });
 
   it('benim eklediğim en başta durur', () => {
     const mine: WorkshopItem = { id: 'benim', kind: 'prompt', title: 'Benim prompt', does: 'Deneme için yazılmış bir prompt.', roles: [], body: 'Şunu [konu] için özetle lütfen.', by: 'Deneme', added: '2026-12-17' };
-    expect(browse({}, [mine])[0].id).toBe('benim');
-    expect(findItem('benim', [mine])?.mine).toBe(true);
+    expect(browse(allItems(FILES, [mine]), {})[0]).toMatchObject({ id: 'benim', mine: true });
+    // Yayına girince yerel kopya değil yayındaki görünür
+    expect(allItems([mine], [mine]).find((i) => i.id === 'benim')?.mine).toBeUndefined();
   });
 });
 
