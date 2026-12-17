@@ -1,158 +1,138 @@
+import { Download, FileText, Monitor, Moon, Pencil, Sun, Trash2, Upload, Wifi, WifiOff, type LucideIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { Icon } from '../components/Icon';
-import { downloadFile } from '../components/ui';
-import { EXPERTS } from '../data/experts';
-import { MODULES, MODULE_BY_ID } from '../data/modules';
-import { ROLES, ROLE_BY_ID } from '../data/roles';
+import { PageHead } from '../components/PageHead';
+import { downloadFile } from '../components/parts';
+import { MODULE_BY_ID } from '../data/modules';
+import { ROLE_BY_ID } from '../data/roles';
 import { useOfflineStatus } from '../lib/offline';
 import { href } from '../lib/router';
 import { exportState, importState, resetAll, setTheme, useAppState, type ThemeChoice } from '../lib/store';
 
-const MODE_TEXT: Record<string, string> = {
-  file: 'Dosyadan açıldı. Tüm içerik bu dosyanın içinde; internet gerekmez.',
-  installed: 'Uygulama bu tarayıcıda önbelleğe alındı. İnternet kesilse de açılır; ana ekrana/masaüstüne de yükleyebilirsin.',
-  'online-only': 'Önbellek hazırlanıyor. Sayfayı bir kez yeniledikten sonra çevrimdışı da açılır.',
-  dev: 'Geliştirme sunucusu. Çevrimdışı önbellek yalnızca build sonrası çalışır.',
-};
+const THEMES: [ThemeChoice, string, LucideIcon][] = [
+  ['light', 'Gündüz', Sun],
+  ['dark', 'Gece', Moon],
+  ['system', 'Cihazım gibi', Monitor],
+];
+const SHOW = [
+  ['Harita', 'Ana sayfada dört yeri göster.'],
+  ['Elif, Rotası', 'Parkuru ve haftaları göster.'],
+  ['Bir durağa gir', 'Şema, deney, test. Bayrak dikilsin.'],
+  ['Burak, Kime sorsun?', 'Sorudan kişiye giden bağı göster.'],
+  ['Pusulam', 'Değerlendirmeyi yap, ibre dönsün.'],
+  ['İnterneti kapat', 'Sayfayı yenile. Hâlâ çalışıyor.'],
+];
 
 export function Settings() {
-  const state = useAppState();
-  const status = useOfflineStatus();
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [confirmReset, setConfirmReset] = useState(false);
+  const s = useAppState();
+  const { online, mode } = useOfflineStatus();
+  const file = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState('');
+  const [sure, setSure] = useState(false);
+  const ready = mode === 'file' || mode === 'installed';
+  const notes = Object.entries(s.notes);
 
   return (
-    <div className="page narrow">
-      <h1>Ayarlar ve verilerim</h1>
-
-      <section className="card">
-        <h2 className="h-section">
-          <Icon name="shield" size={18} /> Çevrimdışı durum
-        </h2>
-        <p>
-          <strong>{status.online ? 'İnternet var.' : 'İnternet yok.'}</strong> {MODE_TEXT[status.mode]}
-        </p>
-        <p className="muted small">
-          İçerik: {ROLES.length} rol, {MODULES.length} modül, {EXPERTS.length} sentetik uzman kartı. Hiçbir veri bir sunucuya gönderilmez; ilerlemen yalnızca bu tarayıcıda saklanır.
-        </p>
-      </section>
-
-      <section className="card">
-        <h2 className="h-section">
-          <Icon name="contrast" size={18} /> Görünüm
-        </h2>
-        <div className="option-row" role="radiogroup" aria-label="Tema">
-          {(
-            [
-              ['system', 'Sistem', 'Cihazın ayarını izler'],
-              ['light', 'Açık', 'Projeksiyon ve gündüz için'],
-              ['dark', 'Koyu', 'Göz yormayan'],
-            ] as [ThemeChoice, string, string][]
-          ).map(([id, label, desc]) => (
-            <button type="button" key={id} role="radio" aria-checked={state.theme === id} className={`option ${state.theme === id ? 'selected' : ''}`} onClick={() => setTheme(id)}>
-              <strong>{label}</strong>
-              <span>{desc}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="card">
-        <h2 className="h-section">
-          <Icon name="user" size={18} /> Profilim
-        </h2>
-        {state.profile ? (
-          <p>
-            {state.profile.name ? `${state.profile.name} · ` : ''}
-            {ROLE_BY_ID[state.profile.role].title} · {state.completed.length} modül tamamlandı
+    <>
+      <PageHead title="Ayarlar" text="Her şey bu cihazda. Hiçbir yere gönderilmez." />
+      <div className="wrap band settings">
+        <section>
+          <h2>Görünüm</h2>
+          <div className="themes" role="radiogroup" aria-label="Tema">
+            {THEMES.map(([id, label, Icon]) => (
+              <button type="button" key={id} role="radio" aria-checked={s.theme === id} className={id} onClick={() => setTheme(id)}>
+                <Icon size={30} aria-hidden /> {label}
+              </button>
+            ))}
+          </div>
+        </section>
+        <section>
+          <h2>İnternetsiz</h2>
+          <p className={`net-state ${ready ? 'ok' : ''}`}>
+            {online ? <Wifi size={30} aria-hidden /> : <WifiOff size={30} aria-hidden />}
+            {ready ? 'Hazır. İnternet kesilse de açılır.' : 'Bir kez yenile, sonra internetsiz de açılır.'}
           </p>
-        ) : (
-          <p className="muted">Henüz profil oluşturmadın.</p>
-        )}
-        <a className="btn btn-ghost btn-sm" href={href('/sihirbaz')}>
-          <Icon name="edit" size={14} /> {state.profile ? 'Profili düzenle' : 'Profil oluştur'}
-        </a>
-      </section>
-
-      <section className="card">
-        <h2 className="h-section">
-          <Icon name="download" size={18} /> Yedekle / taşı
-        </h2>
-        <p className="muted">İlerlemeni başka bir cihaza ya da tarayıcıya taşımak için dosya olarak indir, diğer tarafta içe aktar.</p>
-        <div className="actions-row">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => downloadFile(`ai-pusula-ilerleme-${new Date().toISOString().slice(0, 10)}.json`, exportState())}>
-            <Icon name="download" size={14} /> İlerlemeyi indir
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            disabled={Object.keys(state.notes).length === 0}
-            onClick={() =>
-              downloadFile(
-                'ai-pusula-notlarim.md',
-                ['# AI Yetkinlik Pusulası — Notlarım', '', ...Object.entries(state.notes).flatMap(([id, text]) => [`## ${MODULE_BY_ID[id]?.title ?? id}`, '', text, ''])].join('\n'),
-                'text/markdown',
-              )
-            }
-          >
-            <Icon name="book" size={14} /> Notlarımı indir ({Object.keys(state.notes).length})
-          </button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()}>
-            <Icon name="upload" size={14} /> İçe aktar
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              const ok = importState(await f.text());
-              setMessage(ok ? 'İlerleme içe aktarıldı.' : 'Dosya okunamadı. Bu uygulamadan indirilmiş bir dosya seçtiğinden emin ol.');
-              e.target.value = '';
-            }}
-          />
-        </div>
-        {message && <p className="small">{message}</p>}
-      </section>
-
-      <section className="card danger-zone">
-        <h2 className="h-section">
-          <Icon name="trash" size={18} /> Sıfırla
-        </h2>
-        <p className="muted">Profilini, ilerlemeni, test sonuçlarını, notlarını, kayıtlı şablonlarını ve mentor taleplerini bu tarayıcıdan siler. Geri alınamaz; önce yedek almak isteyebilirsin.</p>
-        {confirmReset ? (
-          <div className="actions-row">
+        </section>
+        <section>
+          <h2>Profilim</h2>
+          <div className="row">
+            <span className="grow">{s.profile ? `${s.profile.name ? `${s.profile.name}, ` : ''}${ROLE_BY_ID[s.profile.role].title}` : 'Henüz rota yok'}</span>
+            <a className="b" href={href('/sihirbaz')}>
+              <Pencil size={17} aria-hidden /> {s.profile ? 'Değiştir' : 'Oluştur'}
+            </a>
+          </div>
+        </section>
+        <section>
+          <h2>Başka cihaza taşı</h2>
+          <div className="row">
+            <button type="button" className="b" onClick={() => downloadFile('ai-pusula-ilerleme.json', exportState())}>
+              <Download size={18} aria-hidden /> İndir
+            </button>
+            <button type="button" className="b" onClick={() => file.current?.click()}>
+              <Upload size={18} aria-hidden /> Yükle
+            </button>
             <button
               type="button"
-              className="btn btn-danger btn-sm"
-              onClick={() => {
-                resetAll();
-                setConfirmReset(false);
-                setMessage('Tüm veriler silindi.');
-              }}
+              className="b"
+              disabled={!notes.length}
+              onClick={() => downloadFile('ai-pusula-notlarim.md', notes.map(([id, t]) => `## ${MODULE_BY_ID[id]?.title ?? id}\n\n${t}\n`).join('\n'), 'text/markdown')}
             >
-              Evet, hepsini sil
+              <FileText size={18} aria-hidden /> Notlarım ({notes.length})
             </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmReset(false)}>
-              Vazgeç
-            </button>
+            <input
+              ref={file}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (f) setMsg(importState(await f.text()) ? 'Yüklendi.' : 'Bu dosya okunamadı. Buradan indirdiğin dosyayı seç.');
+                e.target.value = '';
+              }}
+            />
           </div>
-        ) : (
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmReset(true)}>
-            Verilerimi sil
-          </button>
-        )}
-      </section>
-
-      <section className="card">
-        <h2 className="h-section">Hakkında</h2>
-        <p className="small">
-          AI Yetkinlik Pusulası, adesso içi AI Community için Ekip A tarafından hazırlanan MVP’dir. Kapsam: role göre kişiselleştirilmiş AI öğrenme rotası ve sentetik uzman kartlarıyla “Kime sorayım?” uzman bulucu. Gerçek çalışan dizini bu sürümün kapsamı dışındadır.
-        </p>
-      </section>
-    </div>
+          {msg && <p role="status">{msg}</p>}
+        </section>
+        <section>
+          <h2>Her şeyi sil</h2>
+          <div className="row">
+            {sure ? (
+              <>
+                <span className="grow">Rota, notlar, testler silinir. Geri gelmez.</span>
+                <button
+                  type="button"
+                  className="b danger"
+                  onClick={() => {
+                    resetAll();
+                    setSure(false);
+                    setMsg('Silindi.');
+                  }}
+                >
+                  Evet, sil
+                </button>
+                <button type="button" className="b" onClick={() => setSure(false)}>
+                  Vazgeç
+                </button>
+              </>
+            ) : (
+              <button type="button" className="b" onClick={() => setSure(true)}>
+                <Trash2 size={18} aria-hidden /> Sil
+              </button>
+            )}
+          </div>
+        </section>
+        <section>
+          <details>
+            <summary>Sunum akışı, 4 dakika</summary>
+            <ol className="show">
+              {SHOW.map(([t, d]) => (
+                <li key={t}>
+                  <strong>{t}</strong> {d}
+                </li>
+              ))}
+            </ol>
+          </details>
+        </section>
+      </div>
+    </>
   );
 }
