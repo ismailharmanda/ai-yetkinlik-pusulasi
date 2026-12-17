@@ -1,139 +1,138 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Award, Compass, HandHeart, Languages, MessagesSquare, PenLine, Route, Search, Settings, type LucideIcon } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EXPERTS } from '../data/experts';
 import { GLOSSARY } from '../data/glossary';
 import { MODULES } from '../data/modules';
 import { ROLE_BY_ID } from '../data/roles';
 import { TAG_BY_ID } from '../data/tags';
+import { shortTitle, visualOf } from '../data/visuals';
 import { detectTags, rankExpertsByTags } from '../lib/matcher';
 import { href, navigate } from '../lib/router';
 import { contentTokens } from '../lib/text';
-import { Icon, type IconName } from './Icon';
+import { Face } from './Face';
 
 interface Hit {
-  kind: 'Modül' | 'Uzman' | 'Terim' | 'Sayfa';
-  icon: IconName;
   title: string;
   sub: string;
   to: string;
+  color: string;
+  mark: ReactNode;
+  score: number;
 }
 
-const PAGES: Hit[] = [
-  { kind: 'Sayfa', icon: 'route', title: 'Rotam', sub: 'Kişisel öğrenme rotan', to: '/rotam' },
-  { kind: 'Sayfa', icon: 'compass', title: 'Yetkinlik pusulam', sub: 'Değerlendirme, radar ve rozetler', to: '/pusulam' },
-  { kind: 'Sayfa', icon: 'bulb', title: 'Prompt kütüphanesi', sub: 'Örnek prompt’lar ve prompt oluşturucu', to: '/prompt' },
-  { kind: 'Sayfa', icon: 'layers', title: 'Sözlük', sub: 'AI terimleri', to: '/sozluk' },
-  { kind: 'Sayfa', icon: 'chat', title: 'Mentor eşleştirme', sub: 'Mentor talebi oluştur', to: '/topluluk/mentor' },
-  { kind: 'Sayfa', icon: 'sliders', title: 'Ayarlar ve verilerim', sub: 'Tema, yedekleme, sıfırlama', to: '/ayarlar' },
-];
-
-function match(words: string[], text: string): number {
-  const hay = contentTokens(text);
-  let s = 0;
-  for (const w of words) if (hay.some((h) => h.startsWith(w) || (w.length >= 5 && h.startsWith(w.slice(0, -1))))) s++;
-  return s;
-}
+const icon = (I: LucideIcon) => <I size={20} aria-hidden />;
+const PAGES: Hit[] = (
+  [
+    ['Rotam', 'Sırayla öğren', '/rotam', 'var(--land-route)', Route],
+    ['Kime sorayım?', 'Doğru kişiyi bul', '/uzmanlar', 'var(--land-ask)', MessagesSquare],
+    ['Pusulam', 'Nerede olduğunu gör', '/pusulam', 'var(--land-me)', Compass],
+    ['Prompt kur', 'Parçaları birleştir', '/prompt', 'var(--land-library)', PenLine],
+    ['Sözlük', 'Terimler', '/sozluk', 'var(--land-library)', Languages],
+    ['Mentor iste', 'Talep hazırla', '/topluluk/mentor', 'var(--land-ask)', HandHeart],
+    ['Belgem', 'Yazdır', '/belge', 'var(--land-me)', Award],
+    ['Ayarlar', 'Tema, yedek', '/ayarlar', 'var(--land-me)', Settings],
+  ] as [string, string, string, string, LucideIcon][]
+).map(([title, sub, to, color, I]) => ({ title, sub, to, color, mark: icon(I), score: 0 }));
 
 function search(q: string): Hit[] {
   const words = contentTokens(q);
-  if (words.length === 0) return PAGES;
-  const need = Math.max(1, Math.ceil(words.length * 0.6));
-  const hits: (Hit & { score: number })[] = [];
+  if (!words.length) return PAGES;
+  const need = Math.ceil(words.length * 0.6);
+  const match = (text: string) => {
+    const hay = contentTokens(text);
+    return words.filter((w) => hay.some((h) => h.startsWith(w) || (w.length > 4 && h.startsWith(w.slice(0, -1))))).length;
+  };
+  const hits: Hit[] = [];
+  const add = (s: number, h: Omit<Hit, 'score'>) => s >= need && hits.push({ ...h, score: s });
 
-  for (const p of PAGES) {
-    const s = match(words, `${p.title} ${p.sub}`);
-    if (s >= need) hits.push({ ...p, score: s + 0.5 });
-  }
+  for (const p of PAGES) add(match(`${p.title} ${p.sub}`) && match(`${p.title} ${p.sub}`) + 0.5, p);
   for (const m of MODULES) {
-    const s = match(words, `${m.title} ${m.summary} ${m.tags.map((t) => TAG_BY_ID[t]?.label).join(' ')}`);
-    if (s >= need) hits.push({ kind: 'Modül', icon: 'book', title: m.title, sub: m.track === 'core' ? 'Ortak Temel' : ROLE_BY_ID[m.track].title, to: `/modul/${m.id}`, score: s });
+    const V = visualOf(m);
+    add(match(`${m.title} ${m.summary} ${m.tags.map((t) => TAG_BY_ID[t]?.label).join(' ')}`), { title: shortTitle(m), sub: `Modül, ${m.track === 'core' ? 'ortak temel' : ROLE_BY_ID[m.track].short}`, to: `/modul/${m.id}`, color: 'var(--land-route)', mark: icon(V.icon) });
   }
   for (const g of GLOSSARY) {
-    const s = match(words, `${g.term} ${g.aliases.join(' ')}`);
-    if (s >= need) hits.push({ kind: 'Terim', icon: 'layers', title: g.term, sub: g.short, to: `/sozluk/${g.id}`, score: s + 0.3 });
+    const s = match(`${g.term} ${g.aliases.join(' ')}`);
+    add(s && s + 0.3, { title: g.term.replace(/\s*\(.*\)/, ''), sub: 'Terim', to: `/sozluk/${g.id}`, color: 'var(--land-library)', mark: icon(Languages) });
   }
   const tags = detectTags(q);
-  const experts = tags.length ? rankExpertsByTags(EXPERTS, tags, { limit: 3 }).filter((m) => !m.relatedOnly) : [];
-  for (const e of experts) hits.push({ kind: 'Uzman', icon: 'users', title: e.expert.name, sub: e.expert.title, to: `/uzman/${e.expert.id}`, score: 1 });
+  const byTopic = tags.length ? rankExpertsByTags(EXPERTS, tags, { limit: 3 }).filter((m) => !m.relatedOnly).map((m) => m.expert) : [];
   for (const e of EXPERTS) {
-    if (experts.some((x) => x.expert.id === e.id)) continue;
-    const s = match(words, e.name);
-    if (s >= need) hits.push({ kind: 'Uzman', icon: 'users', title: e.name, sub: e.title, to: `/uzman/${e.id}`, score: s + 1 });
+    const s = byTopic.includes(e) ? need : match(e.name) && match(e.name) + 1;
+    add(s, { title: e.name, sub: e.title, to: `/uzman/${e.id}`, color: 'transparent', mark: <Face id={e.id} size={44} /> });
   }
-  return hits.sort((a, b) => b.score - a.score).slice(0, 12);
+  return hits.sort((a, b) => b.score - a.score).slice(0, 9);
 }
 
 export function SearchModal({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState('');
-  const [active, setActive] = useState(0);
+  const [at, setAt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => search(q), [q]);
+  const list = useMemo(() => search(q), [q]);
+  const asking = q.trim().length > 0;
+  const count = list.length + (asking ? 1 : 0);
 
   useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
     input.current?.focus();
-    const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = prev;
+      document.body.style.overflow = '';
+      before?.focus();
     };
   }, []);
-  useEffect(() => setActive(0), [q]);
+  useEffect(() => setAt(0), [q]);
 
-  function go(h: Hit | undefined) {
-    if (!h) {
-      if (q.trim()) {
-        navigate(href('/uzmanlar', { q: q.trim() }));
-        onClose();
-      }
-      return;
-    }
-    navigate(href(h.to));
+  function go(i: number) {
+    const h = list[i];
+    if (h) navigate(href(h.to));
+    else if (asking) navigate(href('/uzmanlar', { q: q.trim() }));
     onClose();
   }
 
   return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
-      <div className="search-modal" role="dialog" aria-modal="true" aria-label="Ara" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="search-modal-input">
-          <Icon name="search" size={18} />
+    <div className="sheet-back finder-back" onMouseDown={onClose}>
+      <div className="finder2" role="dialog" aria-modal="true" aria-label="Ara" onMouseDown={(e) => e.stopPropagation()}>
+        <label>
+          <Search size={24} aria-hidden />
           <input
             ref={input}
+            id="ara"
             value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Modül, terim, uzman ya da sayfa ara…"
+            placeholder="Ne arıyorsun?"
             aria-label="Ara"
-            aria-controls="search-results"
-            aria-activedescendant={results[active] ? `sr-${active}` : undefined}
+            autoComplete="off"
+            onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Escape') onClose();
-              else if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                setActive((a) => Math.min(results.length - 1, a + 1));
-              } else if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                setActive((a) => Math.max(0, a - 1));
-              } else if (e.key === 'Enter') go(results[active]);
+              if (e.key === 'ArrowDown') (e.preventDefault(), setAt(Math.min(count - 1, at + 1)));
+              if (e.key === 'ArrowUp') (e.preventDefault(), setAt(Math.max(0, at - 1)));
+              if (e.key === 'Enter') go(at);
             }}
           />
-          <kbd>Esc</kbd>
-        </div>
-        <ul id="search-results" className="search-results" role="listbox">
-          {results.map((h, i) => (
-            <li key={`${h.kind}-${h.to}`} id={`sr-${i}`} role="option" aria-selected={i === active} className={i === active ? 'active' : ''} onMouseEnter={() => setActive(i)} onClick={() => go(h)}>
-              <Icon name={h.icon} size={16} />
-              <span className="sr-text">
-                <strong>{h.title}</strong>
-                <span className="muted small">{h.sub}</span>
-              </span>
-              <span className="sr-kind">{h.kind}</span>
+        </label>
+        <ul>
+          {list.map((h, i) => (
+            <li key={h.to}>
+              <button type="button" className={i === at ? 'on' : ''} onMouseEnter={() => setAt(i)} onClick={() => go(i)}>
+                <b style={{ background: h.color }}>{h.mark}</b>
+                <span>
+                  <strong>{h.title}</strong>
+                  <small>{h.sub}</small>
+                </span>
+              </button>
             </li>
           ))}
-          {q.trim() && (
-            <li className="sr-ask" onClick={() => go(undefined)}>
-              <Icon name="users" size={16} />
-              <span className="sr-text">
-                <strong>“{q.trim()}” konusunda kime sorayım?</strong>
-                <span className="muted small">Uzman bulucuda ara</span>
-              </span>
+          {asking && (
+            <li>
+              <button type="button" className={at === list.length ? 'on' : ''} onMouseEnter={() => setAt(list.length)} onClick={() => go(list.length)}>
+                <b style={{ background: 'var(--land-ask)' }}>
+                  <MessagesSquare size={20} aria-hidden />
+                </b>
+                <span>
+                  <strong>“{q.trim()}” için kime sorayım?</strong>
+                  <small>Kişi ara</small>
+                </span>
+              </button>
             </li>
           )}
         </ul>
