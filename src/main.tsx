@@ -10,6 +10,7 @@ import './styles/route.css';
 import './styles/player.css';
 import './styles/ask.css';
 import './styles/me.css';
+import './styles/library.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

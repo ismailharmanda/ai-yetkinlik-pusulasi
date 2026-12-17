@@ -1,248 +1,187 @@
+import { ArrowRight, Bookmark, Check, ShieldAlert, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Icon } from '../components/Icon';
-import { LibraryTabs } from '../components/LibraryTabs';
-import { Chip, CopyButton, Empty } from '../components/ui';
+import { PageHead } from '../components/PageHead';
+import { CopyButton, PromptText, Sheet } from '../components/parts';
 import { MODULES } from '../data/modules';
-import { ROLES, ROLE_BY_ID } from '../data/roles';
-import type { TrackId } from '../data/types';
+import { ROLES } from '../data/roles';
+import type { Module, TrackId } from '../data/types';
+import { shortTitle, visualOf } from '../data/visuals';
 import { href } from '../lib/router';
 import { removeSavedPrompt, savePrompt, useAppState } from '../lib/store';
 import { contentTokens } from '../lib/text';
+import { libraryTabs, SearchButton } from './Catalog';
 
 interface Entry {
-  key: string;
+  id: string;
   title: string;
-  prompt: string;
+  text: string;
   tip?: string;
-  moduleId: string;
-  moduleTitle: string;
-  track: TrackId;
+  module: Module;
 }
 
-const ENTRIES: Entry[] = MODULES.flatMap((m) =>
-  m.prompts.map((p, i) => ({ key: `${m.id}-${i}`, title: p.title, prompt: p.prompt, tip: p.tip, moduleId: m.id, moduleTitle: m.title, track: m.track })),
-);
-
-const TRACKS: { id: TrackId | 'all' | 'saved'; label: string }[] = [
-  { id: 'all', label: 'Tümü' },
-  { id: 'saved', label: 'Kaydettiklerim' },
-  { id: 'core', label: 'Ortak' },
-  ...ROLES.map((r) => ({ id: r.id as TrackId, label: r.short })),
-];
+const ENTRIES: Entry[] = MODULES.flatMap((m) => m.prompts.map((p, i) => ({ id: `${m.id}-${i}`, title: p.title, text: p.prompt, tip: p.tip, module: m })));
 
 export function Prompts() {
   const { profile, savedPrompts } = useAppState();
-  const [track, setTrack] = useState<TrackId | 'all' | 'saved'>('all');
+  const [track, setTrack] = useState<TrackId | 'mine'>(profile?.role ?? 'core');
   const [q, setQ] = useState('');
+  const [open, setOpen] = useState<Entry | null>(null);
 
   const list = useMemo(() => {
     const words = contentTokens(q);
-    return ENTRIES.filter((e) => track === 'all' || e.track === track)
-      .filter((e) => {
-        if (words.length === 0) return true;
-        const hay = contentTokens(`${e.title} ${e.prompt} ${e.moduleTitle}`);
-        return words.every((w) => hay.some((h) => h.startsWith(w) || (w.length >= 5 && h.startsWith(w.slice(0, -1)))));
-      })
-      .sort((a, b) => Number(b.track === profile?.role) - Number(a.track === profile?.role));
-  }, [q, track, profile?.role]);
+    return ENTRIES.filter((e) => {
+      if (words.length === 0) return e.module.track === track;
+      const hay = contentTokens(`${e.title} ${e.text} ${e.module.title}`);
+      return words.every((w) => hay.some((h) => h.startsWith(w) || (w.length > 4 && h.startsWith(w.slice(0, -1)))));
+    });
+  }, [q, track]);
 
   return (
-    <div className="page">
-      <LibraryTabs active="prompt" />
-      <h1>Prompt kütüphanesi</h1>
-      <p className="lead">Modüllerdeki {ENTRIES.length} örnek prompt tek yerde. Köşeli parantezleri kendi işine göre doldur; müşteri verisini yalnızca onaylı araçlara ver.</p>
-
-      <PromptBuilder />
-
-      <div className="search-row catalog-search">
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Prompt’larda ara: ör. kabul kriteri, log, e-posta" aria-label="Prompt’larda ara" />
-      </div>
-      <div className="track-tabs" role="tablist" aria-label="Role göre filtrele">
-        {TRACKS.map((t) => (
-          <button type="button" role="tab" key={t.id} aria-selected={track === t.id} className={track === t.id ? 'active' : ''} onClick={() => setTrack(t.id)}>
-            {t.label}
-            {t.id === 'saved' && savedPrompts.length > 0 && <span className="tab-count">{savedPrompts.length}</span>}
-          </button>
-        ))}
-      </div>
-
-      {track === 'saved' ? (
-        savedPrompts.length === 0 ? (
-          <Empty icon="bulb" title="Henüz kaydettiğin şablon yok">
-            <p className="muted">Yukarıdaki prompt oluşturucuyla kendi şablonunu hazırlayıp kaydedebilirsin.</p>
-          </Empty>
-        ) : (
-          <div className="prompt-grid">
+    <>
+      <PageHead title="Prompt’lar" text="Parçaları birleştir ya da hazır birini al." tabs={libraryTabs('prompt')}>
+        <SearchButton />
+      </PageHead>
+      <Builder />
+      <div className="wrap band stack">
+        <div className="title-line">
+          <h2>{q ? `${list.length} sonuç` : 'Hazır prompt’lar'}</h2>
+          <input id="prompt-ara" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`${ENTRIES.length} prompt içinde ara`} aria-label="Prompt ara" />
+        </div>
+        {!q && (
+          <div className="scroller" role="group" aria-label="Rol">
+            {savedPrompts.length > 0 && (
+              <button type="button" className={`tag ${track === 'mine' ? 'on' : ''}`} onClick={() => setTrack('mine')}>
+                <Bookmark size={15} aria-hidden /> Benimkiler
+              </button>
+            )}
+            {[{ id: 'core' as TrackId, short: 'Ortak' }, ...ROLES].map((r) => (
+              <button type="button" key={r.id} className={`tag ${track === r.id ? 'on' : ''}`} aria-pressed={track === r.id} onClick={() => setTrack(r.id)}>
+                {r.short}
+              </button>
+            ))}
+          </div>
+        )}
+        {track === 'mine' && !q ? (
+          <div className="prompt-list">
             {savedPrompts.map((p) => (
-              <div key={p.id} className="prompt-block">
-                <div className="prompt-head">
-                  <strong>{p.title}</strong>
-                  <span className="actions-row">
-                    <CopyButton text={p.text} />
-                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => removeSavedPrompt(p.id)} aria-label={`${p.title} şablonunu sil`}>
-                      <Icon name="trash" size={14} />
-                    </button>
-                  </span>
+              <div key={p.id} className="saved">
+                <h3>{p.title}</h3>
+                <PromptText text={p.text} />
+                <div className="row">
+                  <CopyButton text={p.text} />
+                  <button type="button" className="b icon" aria-label={`${p.title} sil`} onClick={() => removeSavedPrompt(p.id)}>
+                    <Trash2 size={18} aria-hidden />
+                  </button>
                 </div>
-                <pre>{p.text}</pre>
               </div>
             ))}
           </div>
-        )
-      ) : list.length === 0 ? (
-        <Empty icon="search" title="Sonuç yok" />
-      ) : (
-        <div className="prompt-grid">
-          {list.map((e) => (
-            <div key={e.key} className="prompt-block">
-              <div className="prompt-head">
-                <span>
+        ) : (
+          <div className="prompt-list">
+            {list.map((e) => {
+              const V = visualOf(e.module);
+              return (
+                <button type="button" key={e.id} className="prompt-item" onClick={() => setOpen(e)}>
+                  <V.icon size={26} aria-hidden />
                   <strong>{e.title}</strong>
-                  <span className="prompt-source">
-                    <Chip>{e.track === 'core' ? 'Ortak' : ROLE_BY_ID[e.track].short}</Chip>
-                    <a href={href(`/modul/${e.moduleId}`)} className="small muted">
-                      {e.moduleTitle}
-                    </a>
-                  </span>
-                </span>
-                <CopyButton text={e.prompt} />
-              </div>
-              <pre>{e.prompt}</pre>
-              {e.tip && (
-                <p className="muted small">
-                  <Icon name="bulb" size={13} /> {e.tip}
-                </p>
-              )}
+                  <span>{e.text}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      {open && (
+        <Sheet title={open.title} onClose={() => setOpen(null)}>
+          <div className="stack">
+            <div className="prompt-card">
+              <PromptText text={open.text} />
             </div>
-          ))}
-        </div>
+            {open.tip && <p className="soft">{open.tip}</p>}
+            <div className="row">
+              <CopyButton text={open.text} kind="main" />
+              <a className="b" href={href(`/modul/${open.module.id}`)}>
+                {shortTitle(open.module)} <ArrowRight size={17} aria-hidden />
+              </a>
+            </div>
+          </div>
+        </Sheet>
       )}
-    </div>
+    </>
   );
 }
 
-const FORMATS = ['Madde madde', 'Tablo', 'Kısa paragraf', 'Adım adım', 'JSON', 'E-posta'];
+type Part = 'rol' | 'baglam' | 'gorev' | 'format';
+const PARTS: { id: Part; name: string; ask: string; hint: string; chips: string[]; color: string }[] = [
+  { id: 'rol', name: 'Rol', ask: 'Kim gibi düşünsün?', hint: 'deneyimli bir iş analisti', chips: ['deneyimli bir iş analisti', 'kıdemli bir geliştirici', 'titiz bir test mühendisi'], color: 'var(--land-ask)' },
+  { id: 'baglam', name: 'Bağlam', ask: 'Neyi bilmeli?', hint: 'okuyan kişi, kısıtlar, arka plan', chips: ['Okuyan kişi teknik değil', 'Yarın müşteriye gidecek', 'Proje yeni başladı'], color: 'var(--land-me)' },
+  { id: 'gorev', name: 'Görev', ask: 'Ne yapsın?', hint: 'açık soruları listele', chips: ['Açık soruları listele', 'Sade bir dille yeniden yaz', 'Riskleri çıkar'], color: 'var(--land-route)' },
+  { id: 'format', name: 'Format', ask: 'Nasıl görünsün?', hint: 'en fazla 5 madde', chips: ['En fazla 5 madde', 'Tablo', '100 kelimelik e-posta'], color: 'var(--land-home)' },
+];
+const RISKY = /\b\d{11}\b|[\w.]+@[a-z0-9-]+\.[a-z]{2,}|\bTR\d{2}[0-9 ]{10,}|şifre|password|api[_ -]?key|token\s*[:=]/i;
 
-function PromptBuilder() {
-  const [open, setOpen] = useState(true);
-  const [role, setRole] = useState('');
-  const [context, setContext] = useState('');
-  const [task, setTask] = useState('');
-  const [format, setFormat] = useState('Madde madde');
-  const [limit, setLimit] = useState('');
-  const [example, setExample] = useState('');
-  const [askFirst, setAskFirst] = useState(true);
-  const [noInvent, setNoInvent] = useState(true);
-  const [title, setTitle] = useState('');
-  const [savedMsg, setSavedMsg] = useState(false);
-
-  const text = [
-    role && `Rol: Sen ${role} olarak davranıyorsun.`,
-    context && `Bağlam: ${context}`,
-    task && `Görev: ${task}`,
-    `Format: ${format}${limit ? `, en fazla ${limit}` : ''}.`,
-    example && `Örnek çıktı:\n${example}`,
-    noInvent && 'Verilen bilgide olmayan bir şeyi uydurma; emin olmadığın yerleri ayrıca belirt.',
-    askFirst && 'Başlamadan önce eksik bilgi varsa bana en fazla 3 soru sor.',
-  ]
-    .filter(Boolean)
-    .join('\n');
-
-  const checks = [
-    { ok: !!role.trim(), label: 'Rol' },
-    { ok: context.trim().length >= 20, label: 'Yeterli bağlam' },
-    { ok: /^\S+/.test(task.trim()) && task.trim().length >= 10, label: 'Net görev' },
-    { ok: !!format, label: 'Format' },
-    { ok: !!example.trim(), label: 'Örnek (opsiyonel)' },
-  ];
-  const risky = /\b\d{11}\b|@[a-z0-9-]+\.(com|net|org|tr)|\bTR\d{2}[0-9 ]{10,}|şifre|password|api[_ -]?key|token\s*[:=]/i.test(`${context} ${example} ${task}`);
+/** Dört renkli parça; her biri doldukça prompt'ta yerini alır. */
+function Builder() {
+  const [v, setV] = useState<Record<Part, string>>({ rol: '', baglam: '', gorev: '', format: '' });
+  const [at, setAt] = useState<Part>('rol');
+  const [saved, setSaved] = useState(false);
+  const part = PARTS.find((p) => p.id === at)!;
+  const set = (t: string) => (setV({ ...v, [at]: t }), setSaved(false));
+  const line = (p: Part) => (p === 'rol' ? `Sen ${v.rol} gibi düşün.` : p === 'baglam' ? `Bağlam: ${v.baglam}` : p === 'gorev' ? `Görev: ${v.gorev}` : `Format: ${v.format}`);
+  const full = PARTS.filter((p) => v[p.id].trim());
+  const text = [...full.map((p) => line(p.id)), full.length ? 'Emin olmadığın yeri belirt, uydurma.' : ''].filter(Boolean).join('\n');
+  const risky = RISKY.test(text);
 
   return (
-    <section className={`card builder ${open ? '' : 'collapsed'}`}>
-      <button type="button" className="builder-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span>
-          <Icon name="sparkle" size={16} /> <strong>Prompt oluşturucu</strong>
-          <span className="muted small"> · Rol + bağlam + görev + format</span>
-        </span>
-        <Icon name={open ? 'x' : 'arrowRight'} size={16} />
-      </button>
-      {open && (
-        <div className="builder-body">
-          <div className="builder-form">
-            <label className="field">
-              <span>Rol — model kimin gözünden baksın?</span>
-              <input value={role} onChange={(e) => setRole(e.target.value)} placeholder="ör. kıdemli bir iş analisti" />
-            </label>
-            <label className="field">
-              <span>Bağlam — arka plan, hedef kitle, kısıtlar</span>
-              <textarea rows={3} value={context} onChange={(e) => setContext(e.target.value)} placeholder="ör. Kamu müşterisi için başvuru takip sistemi; okuyucu teknik olmayan bir yönetici." />
-            </label>
-            <label className="field">
-              <span>Görev — tek ve net bir fiille</span>
-              <input value={task} onChange={(e) => setTask(e.target.value)} placeholder="ör. Toplantı notlarından açık soruları listele" />
-            </label>
-            <div className="field-row">
-              <label className="field">
-                <span>Format</span>
-                <select value={format} onChange={(e) => setFormat(e.target.value)}>
-                  {FORMATS.map((f) => (
-                    <option key={f}>{f}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                <span>Sınır (opsiyonel)</span>
-                <input value={limit} onChange={(e) => setLimit(e.target.value)} placeholder="ör. 5 madde / 120 kelime" />
-              </label>
-            </div>
-            <label className="field">
-              <span>Örnek çıktı (opsiyonel, few-shot)</span>
-              <textarea rows={2} value={example} onChange={(e) => setExample(e.target.value)} placeholder="İstediğin kalıba bir örnek" />
-            </label>
-            <label className="toggle">
-              <input type="checkbox" checked={noInvent} onChange={(e) => setNoInvent(e.target.checked)} /> <span>Uydurmasın, belirsizliği belirtsin</span>
-            </label>
-            <label className="toggle">
-              <input type="checkbox" checked={askFirst} onChange={(e) => setAskFirst(e.target.checked)} /> <span>Önce eksik bilgiyi sorsun</span>
-            </label>
-          </div>
-          <div className="builder-preview">
-            <div className="builder-checks">
-              {checks.map((c) => (
-                <span key={c.label} className={`check-pill ${c.ok ? 'ok' : ''}`}>
-                  <Icon name={c.ok ? 'check' : 'x'} size={12} /> {c.label}
-                </span>
-              ))}
-            </div>
-            {risky && (
-              <div className="notice">
-                <Icon name="alert" size={16} />
-                <span>Metinde kişisel veri, e-posta, IBAN ya da gizli anahtar olabilecek bir şey görünüyor. Onaylı olmayan bir araca göndermeden önce maskele.</span>
-              </div>
-            )}
-            <pre className="builder-output" aria-live="polite">
-              {text || 'Alanları doldurdukça prompt’un burada oluşur.'}
-            </pre>
-            <div className="actions-row">
-              <CopyButton text={text} label="Prompt’u kopyala" />
-              <input className="builder-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Şablon adı" aria-label="Şablon adı" />
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                disabled={!task.trim()}
-                onClick={() => {
-                  savePrompt(title || task.slice(0, 48), text);
-                  setSavedMsg(true);
-                  setTimeout(() => setSavedMsg(false), 1800);
-                }}
-              >
-                <Icon name="download" size={14} /> {savedMsg ? 'Kaydedildi' : 'Şablon olarak kaydet'}
+    <section className="builder2">
+      <div className="wrap">
+        <div className="builder-in">
+          <div className="parts" role="tablist" aria-label="Prompt parçaları">
+            {PARTS.map((p) => (
+              <button type="button" role="tab" key={p.id} aria-selected={p.id === at} style={{ background: p.color }} onClick={() => setAt(p.id)}>
+                {v[p.id].trim() && <Check size={18} strokeWidth={3} aria-hidden />} {p.name}
               </button>
-            </div>
+            ))}
+          </div>
+          <label className="field">
+            <span>{part.ask}</span>
+            <textarea id="prompt-parca" key={at} rows={2} value={v[at]} placeholder={part.hint} onChange={(e) => set(e.target.value)} />
+          </label>
+          <div className="row">
+            {part.chips.map((c) => (
+              <button type="button" key={c} className="tag" onClick={() => set(c)}>
+                {c}
+              </button>
+            ))}
           </div>
         </div>
-      )}
+        <div className="builder-out" aria-live="polite">
+          {PARTS.map((p) => (
+            <button type="button" key={p.id} className={v[p.id].trim() ? 'full' : ''} style={{ background: v[p.id].trim() ? p.color : undefined }} onClick={() => setAt(p.id)}>
+              {v[p.id].trim() ? line(p.id) : p.name}
+            </button>
+          ))}
+          {risky && (
+            <p className="risk">
+              <ShieldAlert size={22} aria-hidden /> Kişisel veri ya da gizli bilgi var gibi. Maskele.
+            </p>
+          )}
+          <div className="row">
+            <CopyButton text={text} kind="main" />
+            <button
+              type="button"
+              className="b"
+              disabled={!v.gorev.trim()}
+              onClick={() => {
+                savePrompt(v.gorev.slice(0, 48), text);
+                setSaved(true);
+              }}
+            >
+              <Bookmark size={18} aria-hidden /> {saved ? 'Kaydedildi' : 'Sakla'}
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
-
