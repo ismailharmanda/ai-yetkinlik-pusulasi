@@ -48,7 +48,7 @@
 .film { display: grid; gap: 20px; margin-top: 22px; }
 .film-stage { position: relative; border-radius: 26px; background: rgb(255 255 255 / 0.08); }
 .film-stage > svg { width: 100%; height: auto; }
-.film-toggle { position: absolute; right: 14px; bottom: 14px; background: rgb(0 0 0 / 0.3); color: #fff; }
+.film-toggle { position: absolute; left: 14px; bottom: 14px; background: rgb(0 0 0 / 0.3); color: #fff; }
 .film-steps { display: grid; gap: 8px; }
 .film-steps button { position: relative; overflow: hidden; display: block; width: 100%; padding: 15px 18px; border: 0; border-radius: 18px; background: none; text-align: left; color: inherit; opacity: 0.7; transition: opacity 0.2s, background 0.2s; }
 .film-steps button:hover { opacity: 1; }
