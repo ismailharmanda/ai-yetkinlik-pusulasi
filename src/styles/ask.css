@@ -1,5 +1,11 @@
 /* Kime sorayım: soru → konu → kişi */
 .ask-head { flex: 1 1 440px; max-width: 720px; margin: 0; }
+.head:has(.ask-head) .wrap { align-items: center; }
+/* Örnek sorular süzgeç değil, soru balonu gibi görünür */
+.tries { align-items: center; margin-bottom: 20px; }
+.tries b { margin-right: 4px; }
+.tries .tag { min-height: 40px; border-radius: 16px 16px 16px 5px; background: color-mix(in srgb, var(--land-ask) 62%, var(--bg)); }
+.tries .tag:hover { background: var(--land-ask); }
 .found { display: grid; gap: 28px; align-items: center; }
 @media (min-width: 1080px) { .found { grid-template-columns: 1.75fr 1fr; gap: 40px; } .found.even { grid-template-columns: 1fr 1.3fr; } }
 .web { position: relative; width: 100%; }
