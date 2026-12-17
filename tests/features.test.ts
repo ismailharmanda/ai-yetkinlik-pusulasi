@@ -106,6 +106,9 @@ describe('Yetkinlik pusulası', () => {
     const items = buildRoute(profile, MODULES, strong).phases.flatMap((p) => p.items);
     expect(items.some((i) => i.known)).toBe(true);
     expect(items.filter((i) => i.required).map((i) => i.module.id)).toEqual(['core-03-sorumlu-ai', 'qa-03-playwright-otomasyon', 'qa-04-hata-raporu-log-analizi']);
+    // Bitirilmiş başlangıç modülü değerlendirmeden sonra da rotada ve zorunlu kalır
+    const kept = buildRoute(profile, MODULES, strong, ['core-01-llm-temelleri']).phases.flatMap((p) => p.items);
+    expect(kept.find((i) => i.module.id === 'core-01-llm-temelleri')?.required).toBe(true);
     const weak = buildRoute(profile, MODULES, scoreAssessment(allAnswers(0))!);
     expect(weak.phases.flatMap((p) => p.items).some((i) => i.known)).toBe(false);
   });

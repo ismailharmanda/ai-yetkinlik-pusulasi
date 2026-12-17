@@ -56,7 +56,7 @@ export const ROLE_NEIGHBORS: Record<RoleId, RoleId[]> = {
 
 const MANDATORY_CORE = new Set(['core-03-sorumlu-ai']);
 
-export function buildRoute(profile: Profile, allModules: Module[], assessment?: Record<AxisId, number> | null): LearningRoute {
+export function buildRoute(profile: Profile, allModules: Module[], assessment?: Record<AxisId, number> | null, completed: string[] = []): LearningRoute {
   const goals = new Set(profile.goals);
   const matchesGoal = (m: Module) => m.goals.some((g) => goals.has(g));
   const exp = profile.experience;
@@ -106,9 +106,10 @@ export function buildRoute(profile: Profile, allModules: Module[], assessment?: 
 
   // 4) Yetkinlik değerlendirmesi: güçlü olduğu eksenlerdeki BAŞLANGIÇ modülleri opsiyonele düşer.
   //    Orta ve ileri modüller değerlendirmeden bağımsız olarak zorunlu kalır; Sorumlu AI her zaman zorunlu.
+  //    Bitirilmiş durak rotadan düşmez: kullanıcının emeği sayılmaya devam eder.
   if (assessment) {
     for (const item of [...coreItems, ...roleItems]) {
-      if (!item.required || item.module.level !== 1 || MANDATORY_CORE.has(item.module.id)) continue;
+      if (!item.required || item.module.level !== 1 || MANDATORY_CORE.has(item.module.id) || completed.includes(item.module.id)) continue;
       if ((assessment[axisOfModule(item.module)] ?? 0) >= KNOWN_THRESHOLD) {
         item.required = false;
         item.known = true;
@@ -173,6 +174,12 @@ function byLevelThenId(a: Module, b: Module) {
 
 function sum(items: RouteItem[]) {
   return items.reduce((s, i) => s + i.module.durationMin, 0);
+}
+
+/** Ekranda geçen süre: ders, prompt, tuzak ve test metni (dakikada ~180 kelime) + test için düşünme payı. */
+export function lessonMinutes(m: Module): number {
+  const text = [...m.lesson.map((l) => `${l.heading} ${l.body}`), ...m.pitfalls, ...m.exercise.steps, ...m.prompts.map((p) => p.prompt)].join(' ');
+  return Math.ceil(text.split(/\s+/).length / 180) + 3;
 }
 
 export function formatMinutes(min: number): string {

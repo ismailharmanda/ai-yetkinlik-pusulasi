@@ -95,7 +95,7 @@ export function useLearning(): Learning {
   const state = useAppState();
   return useMemo(() => {
     const selfScores = state.assessment ? scoreAssessment(state.assessment.answers) : null;
-    const route = state.profile ? buildRoute(state.profile, MODULES, selfScores) : null;
+    const route = state.profile ? buildRoute(state.profile, MODULES, selfScores, state.completed) : null;
     const required = route ? route.phases.flatMap((p) => p.items).filter((i) => i.required) : [];
     return {
       state,
