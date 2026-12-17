@@ -18,6 +18,8 @@ export interface WorkshopPort {
   /** Yoksa: kişi dosyayı indirip ekibe gönderir. Varsa: öğe doğrudan onaya düşer. */
   submit?(item: WorkshopItem): Promise<WorkshopItem>;
   approve?(id: string): Promise<WorkshopItem>;
+  /** Ekleyen geri çeker ya da onaylayan kaldırır */
+  remove?(id: string): Promise<void>;
 }
 
 export interface ExpertPort {

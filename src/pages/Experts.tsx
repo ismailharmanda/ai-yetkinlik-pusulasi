@@ -11,7 +11,7 @@ import type { Expert, TagId } from '../data/types';
 import { modulesForQuery, type ExpertMatch, type FindResult } from '../lib/matcher';
 import { href, navigate } from '../lib/router';
 import { rememberQuery, useAppState } from '../lib/store';
-import { findExperts, useExperts } from '../services/live';
+import { findExperts, useExperts, useExpertsDown } from '../services/live';
 
 export const askTabs = (on: 'find' | 'mentor' | 'group'): Tab[] => [
   { to: '/uzmanlar', label: 'Uzman bul', icon: MessagesSquare, on: on === 'find' },
@@ -35,6 +35,7 @@ const TRY = ['Playwright testlerini AI ile nasıl yazdırırım?', 'Müşteri ve
 export function Experts({ query }: { query: string }) {
   const { profile, completed } = useAppState();
   const experts = useExperts();
+  const down = useExpertsDown();
   const [text, setText] = useState(query);
   const [result, setResult] = useState<FindResult | null>(null);
   const [sel, setSel] = useState('');
@@ -42,7 +43,7 @@ export function Experts({ query }: { query: string }) {
   useEffect(() => {
     setText(query);
     let live = true;
-    if (!query.trim()) {
+    if (!query.trim() || !experts.length) {
       setResult(null);
       return;
     }
@@ -79,7 +80,8 @@ export function Experts({ query }: { query: string }) {
         </form>
       </PageHead>
 
-      {!query && <Everyone />}
+      {down && <p className="wrap band">Uzman listesine şu an ulaşılamıyor. Bağlantın gelince tekrar dene.</p>}
+      {!query && !down && <Everyone />}
 
       {query && result && (
         <div className="wrap band">
@@ -147,7 +149,7 @@ function Everyone() {
         {[...experts].sort((a, b) => Number(strong(b)) - Number(strong(a))).map((e) => (
           <li key={e.id} className={strong(e) ? '' : 'away'}>
             <a href={href(`/uzman/${e.id}`)}>
-              <Face id={e.id} size={112} />
+              <Face id={e.id} name={e.name} size={112} />
               <strong>{e.name}</strong>
               <small>{top(e)}</small>
             </a>
@@ -168,7 +170,7 @@ function Person({ expert: e, match, query, bare }: { expert: Expert; match?: Exp
   return (
     <article className="person">
       {!bare && <header>
-        <Face id={e.id} size={120} />
+        <Face id={e.id} name={e.name} size={120} />
         <div>
           <h2>
             <a href={href(`/uzman/${e.id}`)}>{e.name}</a>
@@ -241,7 +243,7 @@ function Draft({ expert: e, match, query, onClose }: { expert: Expert; match?: E
           </label>
         </div>
         <div className="msg" aria-live="polite">
-          <Face id={e.id} size={44} />
+          <Face id={e.id} name={e.name} size={44} />
           <div>
             {lines.map((l) => (
               <p key={l.slice(0, 14)}>{l}</p>
@@ -272,7 +274,7 @@ export function ExpertDetail({ id }: { id?: string }) {
       <header className="head who">
         <Contours />
         <div className="wrap">
-          <Face id={e.id} size={184} />
+          <Face id={e.id} name={e.name} size={184} />
           <div>
             <h1>{e.name}</h1>
             <p>

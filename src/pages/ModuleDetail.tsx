@@ -359,7 +359,7 @@ function Help({ module: m, onClose }: { module: Module; onClose: () => void }) {
         {people.map(({ expert: e }) => (
           <li key={e.id}>
             <a href={href(`/uzman/${e.id}`)}>
-              <Face id={e.id} size={64} />
+              <Face id={e.id} name={e.name} size={64} />
               <span>
                 <strong>{e.name}</strong>
                 <small>{e.title}</small>

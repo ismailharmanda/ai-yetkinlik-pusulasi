@@ -1,5 +1,5 @@
-import { ArrowLeft, ArrowRight, BadgeCheck, Download, ExternalLink, Eye, Hourglass, KeyRound, Pencil, ShieldAlert, Trash2, UserRound, UsersRound } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, BadgeCheck, Download, ExternalLink, Hourglass, KeyRound, Pencil, ShieldAlert, Trash2, UserRound, UsersRound } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { FillPrompt } from '../components/FillPrompt';
 import { Contours, PageHead } from '../components/PageHead';
 import { CopyButton, downloadFile } from '../components/parts';
@@ -10,14 +10,20 @@ import { href, navigate } from '../lib/router';
 import { removeWorkshopItem } from '../lib/store';
 import { browse, KIND, messageFor, type Shown } from '../lib/workshop';
 import { filePath, hasFile, itemFile } from '../lib/workshopItem';
-import { approveItem, useSession, useWorkshop } from '../services/live';
+import { approveItem, isRemote, reloadWorkshop, takeDownItem, useSession, useWorkshop } from '../services/live';
 
 const back = () => (history.length > 1 ? history.back() : navigate(href('/atolye')));
 
 export function WorkshopDetail({ id }: { id: string }) {
   const { items, stale } = useWorkshop();
   const i = items.find((x) => x.id === id);
+  // Bağlantı az önce eklenen bir öğeye ait olabilir: yok demeden önce sunucuya sor
+  const [looked, setLooked] = useState(!isRemote || !!i);
+  useEffect(() => {
+    if (!looked) void reloadWorkshop().finally(() => setLooked(true));
+  }, [looked]);
   if (!i) {
+    if (!looked) return <PageHead title="Aranıyor…" />;
     return stale ? <PageHead title="Bu öğeye şu an ulaşılamıyor" text="Bağlantın gelince tekrar dene." /> : <Signpost title="Bu öğe atölyede yok" text="Kaldırılmış ya da adı değişmiş olabilir." />;
   }
   const K = KIND[i.kind];
@@ -40,7 +46,7 @@ export function WorkshopDetail({ id }: { id: string }) {
         </div>
       </header>
       {i.mine && <Waiting item={i} />}
-      {i.pending && <Approval id={i.id} />}
+      {!i.mine && !i.module && isRemote && <Approval item={i} />}
       <div className="wrap band item">
         <div className="stack">
           {i.kind === 'prompt' ? <FillPrompt text={i.body ?? ''} /> : <Steps item={i} />}
@@ -191,20 +197,37 @@ function Waiting({ item: i }: { item: Shown }) {
   );
 }
 
-function Approval({ id }: { id: string }) {
+/** Sunuculu sürüm: ekleyen bekler, onaylayan karar verir. */
+function Approval({ item: i }: { item: Shown }) {
   const { user } = useSession();
   const [msg, setMsg] = useState('');
+  const [sure, setSure] = useState(false);
+  const boss = !!user?.canApprove;
+  const run = (job: Promise<void>) => job.catch((e: Error) => setMsg(e.message));
+  if (!i.pending && !boss) return null;
   return (
     <div className="state-bar">
       <div className="wrap">
         <p role="status">
-          <Hourglass size={20} aria-hidden /> {msg || (user?.canApprove ? 'Onayını bekliyor. Önce içeriğini oku.' : 'Onay bekliyor. Onaylanınca herkes görür.')}
+          <Hourglass size={20} aria-hidden /> {msg || (!i.pending ? 'Yayında.' : boss ? 'Onayını bekliyor. İçeriğini oku, dene, sonra yayınla.' : 'Onay bekliyor. Onaylanınca herkes görür.')}
         </p>
-        {user?.canApprove && (
-          <button type="button" className="b main" onClick={() => approveItem(id).catch((e: Error) => setMsg(e.message))}>
-            <Eye size={18} aria-hidden /> Okudum, yayınla
+        <div className="row">
+          {boss && (i.pending || !i.checkedBy) && (
+            <button type="button" className="b main" onClick={() => run(approveItem(i.id))}>
+              <BadgeCheck size={19} aria-hidden /> {i.pending ? 'Denedim, yayınla' : 'Denedim, çalışıyor'}
+            </button>
+          )}
+          <button
+            type="button"
+            className="b"
+            onClick={() => {
+              if (!sure) return setSure(true);
+              void run(takeDownItem(i.id).then(() => navigate(href('/atolye'), { replace: true })));
+            }}
+          >
+            <Trash2 size={17} aria-hidden /> {sure ? 'Kaldırmak için tekrar dokun' : i.pending && !boss ? 'Geri çek' : 'Kaldır'}
           </button>
-        )}
+        </div>
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ import type { Services, Session } from './ports';
 
 export class ApiError extends Error {
   constructor(public status: number) {
-    super(status === 401 ? 'Giriş yapman gerekiyor.' : status === 403 ? 'Bunun için yetkin yok.' : status === 409 ? 'Bu adla bir öğe zaten var.' : 'Sunucuya ulaşılamadı.');
+    super(status === 401 ? 'Giriş yapman gerekiyor.' : status === 403 ? 'Bunun için yetkin yok.' : status === 422 ? 'Sunucu bu içeriği kabul etmedi. Eksik ya da gizli bilgi olabilir.' : status === 429 ? 'Çok hızlı gidiyorsun, bir dakika bekle.' : status === 409 ? 'Bu adla bir öğe zaten var.' : 'Sunucuya ulaşılamadı.');
   }
 }
 
@@ -16,11 +16,11 @@ export class ApiError extends Error {
 export function httpServices(api: string, fetcher: typeof fetch = (...a) => fetch(...a)): Services {
   const base = api.replace(/\/+$/, '');
 
-  async function call(path: string, body?: unknown, signal: AbortSignal = AbortSignal.timeout(15000)): Promise<Response> {
+  async function call(path: string, body?: unknown, signal: AbortSignal = AbortSignal.timeout(15000), method = body === undefined ? 'GET' : 'POST'): Promise<Response> {
     let res: Response;
     try {
       res = await fetcher(base + path, {
-        method: body === undefined ? 'GET' : 'POST',
+        method,
         credentials: 'include',
         headers: body === undefined ? {} : { 'content-type': 'application/json' },
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -41,6 +41,7 @@ export function httpServices(api: string, fetcher: typeof fetch = (...a) => fetc
     workshop: {
       list: async () => (await json<WorkshopItem[]>('/workshop')).filter((i) => problems(i).length === 0),
       submit: (item) => json<WorkshopItem>('/workshop', item),
+      remove: async (id) => void (await call(`/workshop/${encodeURIComponent(id)}`, undefined, undefined, 'DELETE')),
       approve: (id) => json<WorkshopItem>(`/workshop/${encodeURIComponent(id)}/approve`, {}),
     },
     experts: {

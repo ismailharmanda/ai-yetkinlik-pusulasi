@@ -196,7 +196,7 @@ export function MentorForm() {
           {made
             ? experts.filter((e) => made.suggestedMentorIds.includes(e.id)).map((e) => (
                 <a key={e.id} href={href(`/uzman/${e.id}`)}>
-                  <Face id={e.id} size={92} />
+                  <Face id={e.id} name={e.name} size={92} />
                   <span>
                     <strong>{e.name}</strong>
                     <small>{e.title}</small>
@@ -207,7 +207,7 @@ export function MentorForm() {
                 const on = picked.includes(e.id);
                 return (
                   <button type="button" key={e.id} aria-pressed={on} onClick={() => setChosen(on ? picked.filter((x) => x !== e.id) : [...picked, e.id])}>
-                    <Face id={e.id} size={84} />
+                    <Face id={e.id} name={e.name} size={84} />
                     <span>
                       <strong>{e.name}</strong>
                       <small>{e.title}</small>
