@@ -29,7 +29,7 @@ function screen(loc: Location): ReactNode {
     case 'sihirbaz':
       return <Wizard />;
     case 'rotam':
-      return <MyRoute view={loc.query.get('gorunum') === 'hafta' ? 'weeks' : 'phases'} />;
+      return <MyRoute />;
     case 'modul':
       return <ModuleDetail key={b} id={b} />;
     case 'uzmanlar':
