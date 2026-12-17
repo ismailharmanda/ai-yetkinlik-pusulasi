@@ -1,8 +1,8 @@
-import { Bookmark, PenLine, Plus, Trash2 } from 'lucide-react';
+import { Bookmark, PenLine, Plus, Search, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PageHead } from '../components/PageHead';
 import { CopyButton, PromptText } from '../components/parts';
-import { kindColor, WorkshopCard } from '../components/WorkshopCard';
+import { AddCard, kindColor, WorkshopCard } from '../components/WorkshopCard';
 import { ROLES } from '../data/roles';
 import { href, navigate } from '../lib/router';
 import { removeSavedPrompt, useAppState } from '../lib/store';
@@ -71,38 +71,44 @@ export function Workshop({ query }: { query: URLSearchParams }) {
                 {k.name} <i>{counts[k.id]}</i>
               </strong>
               <span>{k.what}</span>
+              {k.id === kind && <X className="off" size={20} aria-label="Seçimi kaldır" />}
             </a>
           ))}
         </nav>
-        <div className="title-line" ref={title}>
-          <h2>{q.trim() ? `${list.length} sonuç` : own ? 'Benimkiler' : K ? `${K.name}’ler`.replace('Prompt’ler', 'Prompt’lar').replace('MCP’ler', 'MCP bağlantıları') : 'Hepsi'}</h2>
-          <input
-            id="atolye-ara"
-            type="search"
-            value={q}
-            placeholder={`${items.length} öğe içinde ara`}
-            aria-label="Atölyede ara"
-            onChange={(e) => {
-              setQ(e.target.value);
-              go({ q: e.target.value.trim() || undefined, benim: undefined }, true);
-            }}
-          />
-        </div>
-        <div className="scroller" role="group" aria-label="Rol">
-          <button type="button" className={`tag ${!role && !own ? 'on' : ''}`} aria-pressed={!role && !own} onClick={() => go({ rol: undefined })}>
-            Tüm roller
-          </button>
-          {hasOwn && (
-            <button type="button" className={`tag ${own ? 'on' : ''}`} aria-pressed={own} onClick={() => go({ rol: undefined, benim: own ? undefined : '1' })}>
-              <Bookmark size={15} aria-hidden /> Benimkiler
+        <div className="sift" ref={title}>
+          <div className="scroller" role="group" aria-label="Rol">
+            <button type="button" className={`tag ${!role && !own ? 'on' : ''}`} aria-pressed={!role && !own} onClick={() => go({ rol: undefined })}>
+              Tüm roller
             </button>
-          )}
-          {ROLES.map((r) => (
-            <button type="button" key={r.id} className={`tag ${role === r.id ? 'on' : ''}`} aria-pressed={role === r.id} onClick={() => go({ rol: role === r.id ? undefined : r.id })}>
-              {r.short}
-            </button>
-          ))}
+            {hasOwn && (
+              <button type="button" className={`tag ${own ? 'on' : ''}`} aria-pressed={own} onClick={() => go({ rol: undefined, benim: own ? undefined : '1' })}>
+                <Bookmark size={15} aria-hidden /> Benimkiler
+              </button>
+            )}
+            {ROLES.map((r) => (
+              <button type="button" key={r.id} className={`tag ${role === r.id ? 'on' : ''}`} aria-pressed={role === r.id} onClick={() => go({ rol: role === r.id ? undefined : r.id })}>
+                {r.short}
+              </button>
+            ))}
+          </div>
+          <label className="search">
+            <Search size={19} aria-hidden />
+            <input
+              id="atolye-ara"
+              type="search"
+              value={q}
+              placeholder="Atölyede ara"
+              aria-label="Atölyede ara"
+              onChange={(e) => {
+                setQ(e.target.value);
+                go({ q: e.target.value.trim() || undefined, benim: undefined }, true);
+              }}
+            />
+          </label>
         </div>
+        <h2 className={q.trim() ? '' : 'sr'} role="status">
+          {q.trim() ? `${list.length} sonuç` : `${own ? 'Benimkiler' : K ? K.name : 'Hepsi'}, ${list.length} öğe`}
+        </h2>
         {stale && <p className="soft small">Sunucuya ulaşılamadı. Son bilinen liste gösteriliyor.</p>}
         {list.length + saved.length > 0 ? (
           <div className="wcards">
@@ -131,13 +137,28 @@ export function Workshop({ query }: { query: URLSearchParams }) {
             {list.slice(0, count).map((i) => (
               <WorkshopCard key={i.id} item={i} onOpen={() => (left = { at, y: window.scrollY, count })} />
             ))}
+            {list.length <= count && !own && !q.trim() && <AddCard kind={kind} />}
           </div>
         ) : (
           <div className="none">
             <p>{own ? 'Henüz bir şey eklemedin.' : 'Burada henüz bir şey yok. İlkini sen ekle.'}</p>
-            <a className="b main" href={href('/atolye/ekle', { tur: kind })}>
-              <Plus size={18} aria-hidden /> Seninkini ekle
-            </a>
+            <div className="row">
+              <a className="b main" href={href('/atolye/ekle', { tur: kind })}>
+                <Plus size={18} aria-hidden /> Seninkini ekle
+              </a>
+              {(q.trim() || kind || role) && (
+                <button
+                  type="button"
+                  className="b"
+                  onClick={() => {
+                    if (!kind && !role) setQ('');
+                    go(kind || role ? { tur: undefined, rol: undefined } : { q: undefined });
+                  }}
+                >
+                  {kind || role ? 'Her yerde ara' : 'Aramayı temizle'}
+                </button>
+              )}
+            </div>
           </div>
         )}
         {list.length > count && (
