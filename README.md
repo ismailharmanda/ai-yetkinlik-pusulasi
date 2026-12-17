@@ -1,5 +1,9 @@
 # AI Yetkinlik Pusulası
 
+![Ana sayfa haritası](docs/gorseller/1-ana-sayfa.png)
+
+Canlı: https://ismailharmanda.github.io/ai-yetkinlik-pusulasi/
+
 **Ekip A · adesso içi + AI Community · MVP**
 
 > “Kime soracağımı bilmiyorum; AI’ı rolüme göre nereden öğreneceğim belli değil.”
@@ -20,6 +24,22 @@ Ek olarak:
 - **Modül notları** — yalnızca cihazda; Markdown olarak indirilebilir.
 - Hoş geldin rehberi, 6 haftalık LLM çalışma grubu planı, mentor eşleştirme formu, açık/koyu tema, yeni sürüm bildirimi.
 
+## Tasarım
+
+Fikir: **oryantiring**. Harita ve pusulayla yolunu bulma sporu. Her ekran haritada bir yer, her yerin bir rengi var.
+
+| Yer | Ne yaparım? | Görsel |
+|---|---|---|
+| Ana sayfa | Nereye gideceğimi seçerim | Resimli harita, dört tabela |
+| Rotam | Sırayla öğrenirim | Kıvrılan parkur, duraklar, zirve |
+| Kime sorayım? | Doğru kişiyi bulurum | Soru, konu ve kişi arasındaki bağ |
+| Kütüphane | Modül, prompt, terim bakarım | Basamaklar, dört parçalı prompt, renkli terimler |
+| Pusulam | Nerede olduğumu görürüm | Kadran, ibre, zımbalı kontrol kartı |
+
+- Modüller tek sayfa metin değil, ekran başına tek fikir gösteren bir ders oynatıcı. Ortak temelde etkileşimli deneyler var.
+- Animasyonlar saf SVG ve CSS. Video ya da animasyon kütüphanesi yok, bu yüzden internetsiz çalışır. "Hareketi azalt" ayarına uyar.
+- Yerlerin adı, rengi ve sırası tek dosyada: `src/lib/places.ts`. Renkler ve yazı tipleri: `src/styles/base.css`.
+
 ## İçerik
 
 | | |
@@ -35,7 +55,7 @@ Tüm içerik `src/data/` altında, düz TypeScript dosyalarında. Metin düzeltm
 
 ## Demo (başarı kriteri: 3 rol için rota + doğru uzman)
 
-Ana sayfadaki **Demo senaryoları** bölümünde üç persona var. Her birinde iki düğme:
+Ana sayfadaki **Üç kişi, üç rota** bölümünde üç persona var. Her birinde iki düğme:
 
 | Persona | Rol | Soru | Beklenen uzman |
 |---|---|---|---|
@@ -43,7 +63,7 @@ Ana sayfadaki **Demo senaryoları** bölümünde üç persona var. Her birinde i
 | Burak | Manuel testten otomasyona geçen QA | Playwright testlerini AI ile nasıl yazdırırım? | Selin Kaya |
 | Zeynep | İş Analisti | Müşteri toplantısının transkriptinden user story ve kabul kriteri çıkarmak | Mert Yıldız |
 
-`npm test` bu üç eşleşmeyi (ve 14 ek soruyu) otomatik doğrular. Ana sayfadaki **Sunum akışı** bölümü 4 dakikalık demo senaryosunu adım adım verir.
+`npm test` bu üç eşleşmeyi (ve 14 ek soruyu) otomatik doğrular. **Ayarlar** ekranındaki **Sunum akışı** 4 dakikalık demo senaryosunu adım adım verir.
 
 ## Çalıştırma
 
