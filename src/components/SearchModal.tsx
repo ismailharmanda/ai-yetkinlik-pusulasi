@@ -1,4 +1,4 @@
-import { Award, Compass, HandHeart, Languages, MessagesSquare, PenLine, Route, Search, Settings, type LucideIcon } from 'lucide-react';
+import { Award, Compass, Hammer, HandHeart, Languages, MessagesSquare, PenLine, Route, Search, Settings, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { GLOSSARY } from '../data/glossary';
 import { MODULES } from '../data/modules';
@@ -10,7 +10,8 @@ import { href, navigate } from '../lib/router';
 import { contentTokens } from '../lib/text';
 import { Face } from './Face';
 import type { Expert } from '../data/types';
-import { useExperts } from '../services/live';
+import { KIND, type Shown } from '../lib/workshop';
+import { useExperts, useWorkshop } from '../services/live';
 
 interface Hit {
   title: string;
@@ -27,7 +28,8 @@ const PAGES: Hit[] = (
     ['Rotam', 'Sırayla öğren', '/rotam', 'var(--land-route)', Route],
     ['Kime sorayım?', 'Doğru kişiyi bul', '/uzmanlar', 'var(--land-ask)', MessagesSquare],
     ['Pusulam', 'Nerede olduğunu gör', '/pusulam', 'var(--land-me)', Compass],
-    ['Prompt kur', 'Parçaları birleştir', '/prompt', 'var(--land-library)', PenLine],
+    ['Atölye', 'Hazırını al, seninkini ekle', '/atolye', 'var(--land-library)', Hammer],
+    ['Prompt kur', 'Parçaları birleştir', '/atolye/kur', 'var(--land-library)', PenLine],
     ['Sözlük', 'Terimler', '/sozluk', 'var(--land-library)', Languages],
     ['Mentor iste', 'Talep hazırla', '/topluluk/mentor', 'var(--land-ask)', HandHeart],
     ['Belgem', 'Yazdır', '/belge', 'var(--land-me)', Award],
@@ -35,7 +37,7 @@ const PAGES: Hit[] = (
   ] as [string, string, string, string, LucideIcon][]
 ).map(([title, sub, to, color, I]) => ({ title, sub, to, color, mark: icon(I), score: 0 }));
 
-function search(q: string, experts: Expert[]): Hit[] {
+function search(q: string, experts: Expert[], items: Shown[]): Hit[] {
   const words = contentTokens(q);
   if (!words.length) return PAGES;
   const need = Math.ceil(words.length * 0.6);
@@ -55,6 +57,11 @@ function search(q: string, experts: Expert[]): Hit[] {
     const s = match(`${g.term} ${g.aliases.join(' ')}`);
     add(s && s + 0.3, { title: g.term.replace(/\s*\(.*\)/, ''), sub: 'Terim', to: `/sozluk/${g.id}`, color: 'var(--land-library)', mark: icon(Languages) });
   }
+  for (const i of items) {
+    const K = KIND[i.kind];
+    const name = match(`${i.title} ${K.name}`);
+    add(name ? name + 0.4 : match(i.does), { title: i.title, sub: K.name, to: `/atolye/${i.id}`, color: K.color, mark: icon(K.icon) });
+  }
   const tags = detectTags(q);
   const byTopic = tags.length ? rankExpertsByTags(experts, tags, { limit: 3 }).filter((m) => !m.relatedOnly).map((m) => m.expert) : [];
   for (const e of experts) {
@@ -69,7 +76,8 @@ export function SearchModal({ onClose }: { onClose: () => void }) {
   const [at, setAt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const experts = useExperts();
-  const list = useMemo(() => search(q, experts), [q, experts]);
+  const { items } = useWorkshop();
+  const list = useMemo(() => search(q, experts, items), [q, experts, items]);
   const asking = q.trim().length > 0;
   const count = list.length + (asking ? 1 : 0);
 
