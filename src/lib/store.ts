@@ -112,6 +112,32 @@ export function saveProfile(profile: Profile) {
   setState((s) => ({ ...s, profile }));
 }
 
+const OWN = 'ai-pusula:kendi';
+
+/** Örnek kişiyle gez: kullanıcının kendi verisi kenara alınır, çıkınca geri gelir. */
+export function enterDemo(profile: Profile) {
+  if (!state.profile?.demo) {
+    try {
+      localStorage.setItem(OWN, JSON.stringify(state));
+    } catch {
+      /* depolama yoksa yalnızca bu oturumda gezilir */
+    }
+  }
+  setState((s) => ({ ...EMPTY, theme: s.theme, profile: { ...profile, demo: true } }));
+}
+
+export function exitDemo() {
+  let own = EMPTY;
+  try {
+    const raw = localStorage.getItem(OWN);
+    if (raw) own = { ...EMPTY, ...(JSON.parse(raw) as Partial<AppState>), version: 1 };
+    localStorage.removeItem(OWN);
+  } catch {
+    /* kendi verisi yoksa boş başlar */
+  }
+  setState((s) => ({ ...own, theme: s.theme }));
+}
+
 export function toggleCompleted(moduleId: string) {
   setState((s) => ({
     ...s,

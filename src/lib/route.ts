@@ -10,6 +10,8 @@ export interface Profile {
   goals: GoalId[];
   weeklyHours: number;
   createdAt: string;
+  /** Ana sayfadaki örnek kişilerden biri geziliyor */
+  demo?: boolean;
 }
 
 export interface RouteItem {

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { DEMO_PERSONAS } from '../data/demo';
 import { href, navigate } from '../lib/router';
-import { saveProfile } from '../lib/store';
+import { enterDemo } from '../lib/store';
 
 /** #/demo/<persona>?hedef=rota|uzman → personanın profilini yükler ve ilgili ekrana geçer. */
 export function DemoLauncher({ personaId, target }: { personaId?: string; target: string | null }) {
@@ -12,7 +12,7 @@ export function DemoLauncher({ personaId, target }: { personaId?: string; target
       navigate(href('/'), { replace: true });
       return;
     }
-    saveProfile({
+    enterDemo({
       name: persona.name,
       role: persona.role,
       experience: persona.experience,
