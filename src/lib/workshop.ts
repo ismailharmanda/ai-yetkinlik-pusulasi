@@ -28,6 +28,9 @@ export const KINDS: KindInfo[] = [
 
 export const KIND = Object.fromEntries(KINDS.map((k) => [k.id, k])) as Record<Kind, KindInfo>;
 
+/** Cümle içinde geçen hali: "bir skill", "bir MCP" */
+export const kindWord = (k: Kind) => (k === 'mcp' ? 'MCP' : k);
+
 export interface Shown extends WorkshopItem {
   /** Hazır prompt'un geldiği ders */
   module?: Module;
@@ -103,9 +106,10 @@ export function browse(all: Shown[], { kind, role, q = '', prefer }: Filter): Sh
 
 /** Kartta görünen örnek: prompt'un asıl görevi ya da AI'a söylenecek cümle */
 export function sample(i: WorkshopItem): string {
-  if (i.kind === 'prompt') return i.body?.split(/Görev(?: 1)?:\s*/)[1] ?? i.body ?? '';
-  const say = (i.tryWith || i.install || '').replace(`${i.id} ile `, '');
-  return say.charAt(0).toLocaleUpperCase('tr') + say.slice(1);
+  if (i.kind === 'prompt') return i.body?.split(/Görev(?: 1)?:\s*/)[1] ?? i.body?.replace(/^Rol:[^.]*\.\s*/, '') ?? '';
+  const say = i.tryWith || i.install || '';
+  const named = `${i.id} ile `;
+  return say.startsWith(named) ? say.charAt(named.length).toLocaleUpperCase('tr') + say.slice(named.length + 1) : say;
 }
 
 /** Detayın altındaki öneriler: önce aynı türden, sonra aynı role yarayan diğer türlerden */
@@ -117,4 +121,4 @@ export function related(all: Shown[], i: Shown, max = 4): Shown[] {
 }
 
 /** Ekleyen kişinin dosyayla birlikte ekibe göndereceği mesaj */
-export const messageFor = (i: WorkshopItem) => `Merhaba, Atölye’ye bir ${i.kind === 'mcp' ? 'MCP' : i.kind} eklemek istiyorum: ${i.title}\n${i.does}\n\nDosyası ekte: ${i.id}.json`;
+export const messageFor = (i: WorkshopItem) => `Merhaba, Atölye’ye bir ${kindWord(i.kind)} eklemek istiyorum: ${i.title}\n${i.does}\n\nDosyası ekte: ${i.id}.json`;
