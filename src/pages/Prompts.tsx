@@ -1,5 +1,6 @@
 import { ArrowRight, Bookmark, Check, ShieldAlert, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { FillPrompt, RISKY } from '../components/FillPrompt';
 import { PageHead } from '../components/PageHead';
 import { CopyButton, PromptText, Sheet } from '../components/parts';
 import { MODULES } from '../data/modules';
@@ -94,16 +95,11 @@ export function Prompts() {
       {open && (
         <Sheet title={open.title} onClose={() => setOpen(null)}>
           <div className="stack">
-            <div className="prompt-card">
-              <PromptText text={open.text} />
-            </div>
+            <FillPrompt text={open.text} />
             {open.tip && <p className="soft">{open.tip}</p>}
-            <div className="row">
-              <CopyButton text={open.text} kind="main" />
-              <a className="b" href={href(`/modul/${open.module.id}`)}>
-                {shortTitle(open.module)} <ArrowRight size={17} aria-hidden />
-              </a>
-            </div>
+            <a className="b from" href={href(`/modul/${open.module.id}`)}>
+              Dersi: {shortTitle(open.module)} <ArrowRight size={17} aria-hidden />
+            </a>
           </div>
         </Sheet>
       )}
@@ -118,7 +114,6 @@ const PARTS: { id: Part; name: string; ask: string; hint: string; chips: string[
   { id: 'gorev', name: 'Görev', ask: 'Ne yapsın?', hint: 'açık soruları listele', chips: ['Açık soruları listele', 'Sade bir dille yeniden yaz', 'Riskleri çıkar'], color: 'var(--land-route)' },
   { id: 'format', name: 'Format', ask: 'Nasıl görünsün?', hint: 'en fazla 5 madde', chips: ['En fazla 5 madde', 'Tablo', '100 kelimelik e-posta'], color: 'var(--land-home)' },
 ];
-const RISKY = /\b\d{11}\b|[\w.]+@[a-z0-9-]+\.[a-z]{2,}|\bTR\d{2}[0-9 ]{10,}|şifre|password|api[_ -]?key|token\s*[:=]/i;
 
 /** Dört renkli parça; her biri doldukça prompt'ta yerini alır. */
 function Builder() {
