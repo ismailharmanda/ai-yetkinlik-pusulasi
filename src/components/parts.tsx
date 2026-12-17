@@ -2,7 +2,7 @@ import { Check, Copy, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Module } from '../data/types';
 import { shortTitle, visualOf } from '../data/visuals';
-import { formatMinutes } from '../lib/route';
+import { lessonMinutes } from '../lib/route';
 import { href } from '../lib/router';
 import type { QuizResult } from '../lib/store';
 
@@ -28,7 +28,7 @@ export function ModuleTile({ module: m, done, quiz, badge }: { module: Module; d
       <span>
         <strong>{shortTitle(m)}</strong>
         <small>
-          {formatMinutes(m.durationMin)}
+          {lessonMinutes(m)} dk
           {quiz && `, test ${quiz.score}/${quiz.total}`}
         </small>
       </span>

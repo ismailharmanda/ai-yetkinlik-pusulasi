@@ -39,7 +39,9 @@ export function Quiz({ module: m, onDone, onLesson }: { module: Module; onDone: 
 
   // Açıklama ekranın altında kalmasın
   const why = useRef<HTMLParagraphElement>(null);
-  useEffect(() => why.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), [picks.length]);
+  useEffect(() => {
+    why.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [picks.length]);
 
   function again() {
     setAttempt(attempt + 1);

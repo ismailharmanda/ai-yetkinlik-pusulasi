@@ -1,5 +1,6 @@
 import { BookOpen, Languages, Layers, Mountain, PenLine, Search, Sprout, TreePine } from 'lucide-react';
 import { PageHead, type Tab } from '../components/PageHead';
+import { useEffect, useRef } from 'react';
 import { ModuleTile } from '../components/parts';
 import { modulesOfTrack } from '../data/modules';
 import { ROLES } from '../data/roles';
@@ -18,7 +19,7 @@ export const openSearch = () => window.dispatchEvent(new Event('pusula:ara'));
 
 export function SearchButton() {
   return (
-    <button type="button" className="b ghost" onClick={openSearch}>
+    <button type="button" className="b ghost only-small" onClick={openSearch}>
       <Search size={18} aria-hidden /> Her yerde ara
     </button>
   );
@@ -34,6 +35,11 @@ export function Catalog({ track }: { track?: string }) {
   const { completed, profile, quizResults } = useAppState();
   const active = (track === 'core' || ROLES.some((r) => r.id === track) ? track : (profile?.role ?? 'core')) as TrackId;
   const list = modulesOfTrack(active);
+  const here = useRef<HTMLAnchorElement>(null);
+  // Mobilde rol şeridi kayar; seçili rol görünür kalsın
+  useEffect(() => {
+    here.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [active]);
 
   return (
     <>
@@ -45,7 +51,7 @@ export function Catalog({ track }: { track?: string }) {
           {[{ id: 'core' as TrackId, short: 'Ortak temel' }, ...ROLES].map((r) => {
             const Icon = r.id === 'core' ? Layers : ROLE_ICON[r.id as keyof typeof ROLE_ICON];
             return (
-              <a key={r.id} href={href(`/mufredat/${r.id}`)} aria-current={r.id === active ? 'page' : undefined}>
+              <a key={r.id} ref={r.id === active ? here : undefined} href={href(`/mufredat/${r.id}`)} aria-current={r.id === active ? 'page' : undefined}>
                 <Icon size={26} strokeWidth={1.8} aria-hidden />
                 {r.short}
               </a>
