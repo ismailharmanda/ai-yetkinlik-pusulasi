@@ -1,16 +1,19 @@
-import { ArrowRight, MessagesSquare, Route, Search } from 'lucide-react';
+import { ArrowRight, MessagesSquare, Plus, Route, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Today } from '../components/Today';
 import { Face } from '../components/Face';
 import { Film } from '../components/Film';
 import { calm, Landscape } from '../components/Landscape';
+import { WorkshopCard } from '../components/WorkshopCard';
 import { DEMO_PERSONAS } from '../data/demo';
 import { MODULES } from '../data/modules';
 import { QUIZ_COUNT } from '../data/quizzes';
 import { ROLES, ROLE_BY_ID } from '../data/roles';
+import type { RoleId } from '../data/types';
 import { useLearning } from '../lib/progress';
 import { href, navigate } from '../lib/router';
-import { useExperts } from '../services/live';
+import { browse } from '../lib/workshop';
+import { useExperts, useWorkshop } from '../services/live';
 
 export function Home() {
   const L = useLearning();
@@ -49,6 +52,8 @@ export function Home() {
 
       {profile && <Today L={L} />}
 
+      <WorkshopBand role={back ? profile.role : undefined} />
+
       {!back && (
         <section className="how">
           <div className="wrap band">
@@ -79,6 +84,37 @@ export function Home() {
         </div>
       </footer>
     </>
+  );
+}
+
+/** Atölye vitrini: role uyan dört öğe, dört farklı tür. */
+function WorkshopBand({ role }: { role?: RoleId }) {
+  const { items } = useWorkshop();
+  const list = browse(items.filter((i) => !i.mine && !i.pending), { prefer: role }).slice(0, 4);
+  return (
+    <section className="atolye-band">
+      <div className="wrap band">
+        <div className="title-line">
+          <div>
+            <h2>Sıfırdan yazma, hazırını al.</h2>
+            <p>Atölye’de {items.length} prompt, skill, agent ve araç var.</p>
+          </div>
+          <div className="row">
+            <a className="b dark big" href={href('/atolye')}>
+              Atölye’ye gir <ArrowRight size={19} aria-hidden />
+            </a>
+            <a className="b ghost big" href={href('/atolye/ekle')}>
+              <Plus size={19} aria-hidden /> Seninkini ekle
+            </a>
+          </div>
+        </div>
+        <div className="wcards">
+          {list.map((i) => (
+            <WorkshopCard key={i.id} item={i} />
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
