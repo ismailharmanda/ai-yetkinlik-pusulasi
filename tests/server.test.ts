@@ -87,6 +87,9 @@ describe('örnek sunucu', () => {
     expect(await send('a=1', 'application/x-www-form-urlencoded')).toBe(415);
     expect(await send('{bozuk')).toBe(400);
     expect(await send(JSON.stringify({ body: 'x'.repeat(70_000) }))).toBe(413);
-    expect((await fetch(`${api}/../etc/passwd`)).status).toBe(404);
+    expect((await fetch(`${api}/workshop/%E0%A4%A/approve`, { method: 'POST' })).status).toBe(400);
+    // Tanınmayan ad kimseye dönüşmez
+    const odd = await fetch(`${api}/session`, { headers: { cookie: 'pusula-deneme=constructor' } });
+    expect(((await odd.json()) as { user: unknown }).user).toBeNull();
   });
 });

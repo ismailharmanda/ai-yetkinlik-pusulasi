@@ -66,7 +66,13 @@ export function createApp({ auth, store, llm, experts }: Parts, page?: (path: st
       if (!i || !sees(user, i)) throw new Refuse(404, 'Yok');
       return i;
     };
-    const [, , area, id, action] = path.split('/').map(decodeURIComponent);
+    let parts: string[];
+    try {
+      parts = path.split('/').map(decodeURIComponent);
+    } catch {
+      throw new Refuse(400, 'Bozuk adres');
+    }
+    const [, , area, id, action] = parts;
     const call = `${req.method} ${area}${id ? '/:id' : ''}${action ? `/${action}` : ''}`;
 
     switch (call) {

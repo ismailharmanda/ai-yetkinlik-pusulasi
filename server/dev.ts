@@ -37,24 +37,24 @@ export function fileStore(file?: string): Store {
   };
 }
 
-const PEOPLE: Record<string, User> = {
-  ekleyen: { id: 'ekleyen', name: 'Deneme Ekleyen', role: 'qa' },
-  onaylayan: { id: 'onaylayan', name: 'Deneme Onaylayan', role: 'pm', canApprove: true },
-};
+const PEOPLE = new Map<string, User>([
+  ['ekleyen', { id: 'ekleyen', name: 'Deneme Ekleyen', role: 'qa' }],
+  ['onaylayan', { id: 'onaylayan', name: 'Deneme Onaylayan', role: 'pm', canApprove: true }],
+]);
 
 /** Parola sormaz: /giris?kim=ekleyen ya da /giris?kim=onaylayan */
 export const devAuth: Auth = {
   signInUrl: '/giris',
-  user: async (req) => PEOPLE[/(?:^|;\s*)pusula-deneme=(\w+)/.exec(req.headers.cookie ?? '')?.[1] ?? ''] ?? null,
+  user: async (req) => PEOPLE.get(/(?:^|;\s*)pusula-deneme=(\w+)/.exec(req.headers.cookie ?? '')?.[1] ?? '') ?? null,
   route(url, res) {
     if (url.pathname !== '/giris') return false;
     const who = url.searchParams.get('kim');
     if (who !== null) {
-      res.writeHead(303, { location: '/#/atolye', 'set-cookie': `pusula-deneme=${who in PEOPLE ? who : ''}; HttpOnly; SameSite=Lax; Path=/` });
+      res.writeHead(303, { location: '/#/atolye', 'set-cookie': `pusula-deneme=${PEOPLE.has(who) ? who : ''}; HttpOnly; SameSite=Lax; Path=/` });
       res.end();
     } else {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-      res.end(`<!doctype html><html lang="tr"><meta name="viewport" content="width=device-width"><title>Deneme girişi</title><body style="font:18px system-ui;padding:40px"><h1>Deneme girişi</h1><p>Yalnızca geliştirme içindir.</p>${Object.entries(PEOPLE).map(([id, u]) => `<p><a href="/giris?kim=${id}">${u.name}</a></p>`).join('')}<p><a href="/giris?kim=">Çıkış</a></p></body></html>`);
+      res.end(`<!doctype html><html lang="tr"><meta name="viewport" content="width=device-width"><title>Deneme girişi</title><body style="font:18px system-ui;padding:40px"><h1>Deneme girişi</h1><p>Yalnızca geliştirme içindir.</p>${[...PEOPLE].map(([id, u]) => `<p><a href="/giris?kim=${id}">${u.name}</a></p>`).join('')}<p><a href="/giris?kim=">Çıkış</a></p></body></html>`);
     }
     return true;
   },
