@@ -9,6 +9,7 @@ import './styles/home.css';
 import './styles/route.css';
 import './styles/player.css';
 import './styles/ask.css';
+import './styles/me.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
