@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { PLACE, type PlaceId } from '../lib/places';
 import { href } from '../lib/router';
 
@@ -232,24 +232,69 @@ function Sitter({ x, c, hair, flip }: { x: number; c: string; hair: string; flip
   );
 }
 
+// Gezinti: [süre (sn), yoldaki konum]. Aynı konum tekrar ederse orada durup soluklanır.
+const TOUR: [number, number][] = [[0, 0.04], [4, 0.22], [5.2, 0.22], [10, 0.5], [11.5, 0.5], [15.5, 0.72], [16.7, 0.72], [22, 0.985], [25, 0.985]];
+
+function tourAt(t: number): { at: number; moving: boolean } {
+  const s = t % TOUR[TOUR.length - 1][0];
+  const i = TOUR.findIndex(([time]) => time > s);
+  const [t0, a] = TOUR[i - 1];
+  const [t1, b] = TOUR[i];
+  const k = (s - t0) / (t1 - t0);
+  return { at: a + (b - a) * (k * k * (3 - 2 * k)), moving: a !== b };
+}
+
+/** Yolda yürüyen kişi. Rota varsa ilerlemenin olduğu yere gider, yoksa haritayı baştan sona gezer. */
 function Walker({ trail, progress, tour }: { trail: string; progress?: number; tour: boolean }) {
-  const stay = Math.max(0.02, Math.min(1, progress ?? 0));
+  const g = useRef<SVGGElement>(null);
+  const goal = Math.max(0.05, Math.min(0.985, progress ?? 0.3));
+
+  useEffect(() => {
+    const el = g.current;
+    if (!el) return;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', trail);
+    const len = path.getTotalLength();
+    const place = (at: number, moving: boolean) => {
+      const a = path.getPointAtLength(len * at);
+      const b = path.getPointAtLength(Math.min(len, len * at + 4));
+      el.setAttribute('transform', `translate(${a.x} ${a.y - 2}) scale(${b.x < a.x - 0.5 ? -1 : 1} 1)`);
+      el.classList.toggle('walking', moving);
+    };
+    if (calm()) {
+      place(goal, false);
+      return;
+    }
+    let raf = 0;
+    let start = 0;
+    const tick = (now: number) => {
+      start ||= now;
+      const t = (now - start) / 1000;
+      if (tour) {
+        const { at, moving } = tourAt(t);
+        place(at, moving);
+      } else {
+        const k = Math.min(1, t / 2.2);
+        place(0.04 + (goal - 0.04) * (1 - (1 - k) ** 3), k < 1);
+        if (k === 1) return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [trail, goal, tour]);
+
   return (
-    <g>
-      <g className="walk" transform="translate(0 -2)">
-        <ellipse cx="0" cy="2" rx="13" ry="4" fill="#000" opacity=".2" />
-        <path className="leg" d="M-2-14L-7 0" stroke="#10231b" strokeWidth="6" strokeLinecap="round" />
-        <path className="leg other" d="M2-14L7 0" stroke="#10231b" strokeWidth="6" strokeLinecap="round" />
+    <g ref={g}>
+      <ellipse cx="0" cy="2" rx="13" ry="4" fill="#000" opacity=".2" />
+      <g className="walk">
+        <path className="leg" d="M0-14V0" stroke="#10231b" strokeWidth="6" strokeLinecap="round" />
+        <path className="leg other" d="M0-14V0" stroke="#10231b" strokeWidth="6" strokeLinecap="round" />
+        <path d="M-9-12C-10-30-17-32-19-26L-17-12Z" fill="#b3321b" />
         <path d="M-9-12C-11-32 11-32 9-12Z" fill="#fff" />
-        <path d="M-9-12C-10-30-16-32-18-26L-16-12Z" fill="#b3321b" />
         <circle cx="1" cy="-37" r="8.500" fill="#f3c9a5" />
-        <path d="M-8-38C-8-50 11-50 10-38L15-37C9-41-2-40-8-38Z" fill="#14503a" />
+        <path d="M-8-38C-8-50 11-50 10-38L16-37C9-41-2-40-8-38Z" fill="#2c86bd" />
       </g>
-      {tour ? (
-        <animateMotion dur="26s" repeatCount="indefinite" path={trail} keyPoints="0;0.22;0.22;0.5;0.5;0.72;0.72;1;1" keyTimes="0;0.2;0.25;0.45;0.5;0.68;0.73;0.95;1" calcMode="linear" />
-      ) : (
-        <animateMotion dur="1.6s" fill="freeze" path={trail} keyPoints={`0;${stay}`} keyTimes="0;1" calcMode="spline" keySplines="0.2 0.8 0.2 1" />
-      )}
     </g>
   );
 }

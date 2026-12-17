@@ -34,11 +34,13 @@
 @keyframes flame { to { transform: scale(0.88, 1.14); } }
 .glow { animation: glow 1.4s ease-in-out infinite alternate; }
 @keyframes glow { to { opacity: 0.14; } }
-.walk { animation: bob 0.7s ease-in-out infinite; }
+.walking .walk { animation: bob 0.36s ease-in-out infinite; }
 @keyframes bob { 50% { translate: 0 -3px; } }
-.leg { transform-origin: 0 -14px; animation: leg 0.7s ease-in-out infinite alternate; }
-.leg.other { animation-direction: alternate-reverse; }
-@keyframes leg { from { transform: rotate(-16deg); } to { transform: rotate(24deg); } }
+.leg { transform-origin: 0 -14px; transform: rotate(-9deg); }
+.leg.other { transform: rotate(9deg); }
+.walking .leg { animation: leg 0.36s ease-in-out infinite alternate; }
+.walking .leg.other { animation-direction: alternate-reverse; }
+@keyframes leg { from { transform: rotate(-30deg); } to { transform: rotate(30deg); } }
 .blink { transform-origin: 50px 48px; animation: blink 5s infinite; }
 @keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.1); } }
 
