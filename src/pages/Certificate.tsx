@@ -4,8 +4,7 @@ import { PageHead } from '../components/PageHead';
 import { MODULE_BY_ID } from '../data/modules';
 import { ROLE_BY_ID } from '../data/roles';
 import { shortTitle } from '../data/visuals';
-import { useLearning } from '../lib/progress';
-import { formatMinutes } from '../lib/route';
+import { quizPassed, useLearning } from '../lib/progress';
 import { href } from '../lib/router';
 import { AXES } from '../data/competency';
 
@@ -52,8 +51,8 @@ export function Certificate() {
               <dd>{done.length}</dd>
             </div>
             <div>
-              <dt>öğrenme</dt>
-              <dd>{formatMinutes(done.reduce((s, m) => s + m.durationMin, 0))}</dd>
+              <dt>geçilen test</dt>
+              <dd>{done.filter((m) => quizPassed(L.state, m.id)).length}</dd>
             </div>
             <div>
               <dt>zımba</dt>
