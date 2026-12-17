@@ -1,12 +1,13 @@
 import { Search, Settings as SettingsIcon, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Logo } from './components/Logo';
+import { Signpost } from './components/Signpost';
 import { SearchModal } from './components/SearchModal';
 import { Toasts } from './components/Toasts';
 import { useOfflineStatus } from './lib/offline';
 import { PLACES, placeOf } from './lib/places';
-import { href, useLocation, useScrollTopOnPathChange, type Location } from './lib/router';
-import { useAppState } from './lib/store';
+import { href, navigate, useLocation, useScrollTopOnPathChange, type Location } from './lib/router';
+import { exitDemo, useAppState } from './lib/store';
 import { Catalog } from './pages/Catalog';
 import { Certificate } from './pages/Certificate';
 import { Community, MentorForm } from './pages/Community';
@@ -27,7 +28,7 @@ function screen(loc: Location): ReactNode {
     case undefined:
       return <Home />;
     case 'sihirbaz':
-      return <Wizard />;
+      return <Wizard from={loc.query.get('rol')} />;
     case 'rotam':
       return <MyRoute />;
     case 'modul':
@@ -53,16 +54,7 @@ function screen(loc: Location): ReactNode {
     case 'demo':
       return <DemoLauncher personaId={b} target={loc.query.get('hedef')} />;
     default:
-      return (
-        <div className="wrap band stack">
-          <h1>Haritada böyle bir yer yok</h1>
-          <p>
-            <a className="b main" href={href('/')}>
-              Haritaya dön
-            </a>
-          </p>
-        </div>
-      );
+      return <Signpost title="Yolu şaşırdık" text="Aradığın yer haritada yok. Buradan devam edebilirsin." />;
   }
 }
 
@@ -71,7 +63,7 @@ const land = (color: string) => ({ '--place': color }) as CSSProperties;
 export function App() {
   const loc = useLocation();
   const here = placeOf(loc);
-  const { theme } = useAppState();
+  const { theme, profile } = useAppState();
   const [searching, setSearching] = useState(false);
   useScrollTopOnPathChange(loc.path);
 
@@ -126,6 +118,19 @@ export function App() {
         </div>
       </div>
       <main id="icerik" tabIndex={-1}>
+        {profile?.demo && loc.segments[0] !== 'sihirbaz' && (
+          <p className="demo-bar no-print">
+            <span>
+              Örnek: <strong>{profile.name}</strong>
+            </span>
+            <a className="b mini" href={href('/sihirbaz')}>
+              Kendi rotam
+            </a>
+            <button type="button" className="b mini" onClick={() => (exitDemo(), navigate(href('/')))}>
+              Çık
+            </button>
+          </p>
+        )}
         {screen(loc)}
       </main>
       {searching && <SearchModal onClose={() => setSearching(false)} />}
