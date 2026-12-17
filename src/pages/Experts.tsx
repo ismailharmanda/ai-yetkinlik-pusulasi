@@ -5,14 +5,13 @@ import { Face } from '../components/Face';
 import { RISKY } from '../components/FillPrompt';
 import { Contours, PageHead, type Tab } from '../components/PageHead';
 import { CopyButton, ModuleTile, Sheet } from '../components/parts';
-import { EXPERTS, EXPERT_BY_ID } from '../data/experts';
 import { MODULES } from '../data/modules';
 import { TAG_BY_ID } from '../data/tags';
 import type { Expert, TagId } from '../data/types';
 import { modulesForQuery, type ExpertMatch, type FindResult } from '../lib/matcher';
 import { href, navigate } from '../lib/router';
 import { rememberQuery, useAppState } from '../lib/store';
-import { expertFinder } from '../services/expertFinder';
+import { findExperts, useExperts } from '../services/live';
 
 export const askTabs = (on: 'find' | 'mentor' | 'group'): Tab[] => [
   { to: '/uzmanlar', label: 'Uzman bul', icon: MessagesSquare, on: on === 'find' },
@@ -35,6 +34,7 @@ const TRY = ['Playwright testlerini AI ile nasıl yazdırırım?', 'Müşteri ve
 
 export function Experts({ query }: { query: string }) {
   const { profile, completed } = useAppState();
+  const experts = useExperts();
   const [text, setText] = useState(query);
   const [result, setResult] = useState<FindResult | null>(null);
   const [sel, setSel] = useState('');
@@ -47,7 +47,7 @@ export function Experts({ query }: { query: string }) {
       return;
     }
     rememberQuery(query);
-    expertFinder.findExperts(query, { role: profile?.role, limit: 5 }).then((r) => {
+    findExperts(experts, query, { role: profile?.role, limit: 5 }).then((r) => {
       if (!live) return;
       setResult(r);
       setSel(r.matches[0]?.expert.id ?? '');
@@ -55,10 +55,12 @@ export function Experts({ query }: { query: string }) {
     return () => {
       live = false;
     };
-  }, [query, profile?.role]);
+  }, [query, profile?.role, experts]);
 
   const related = useMemo(() => (query.trim() ? modulesForQuery(MODULES, query, 3) : []), [query]);
   const match = result?.matches.find((m) => m.expert.id === sel);
+  // Konu tanınmadıysa başlangıç sorularına bakan kişi
+  const guide = result?.matches[0]?.expert ?? experts.find((e) => e.skills.some((s) => s.tag === 'llm-basics' && s.level === 3)) ?? experts[0];
 
   return (
     <>
@@ -99,7 +101,7 @@ export function Experts({ query }: { query: string }) {
                   ))}
                 </div>
               </div>
-              <Person expert={result.matches[0]?.expert ?? EXPERT_BY_ID['nazli-gunes']} match={result.matches[0]} query={query} />
+              {guide && <Person expert={guide} match={result.matches[0]} query={query} />}
             </div>
           )}
           {related.length > 0 && (
@@ -119,6 +121,7 @@ export function Experts({ query }: { query: string }) {
 }
 
 function Everyone() {
+  const experts = useExperts();
   const [area, setArea] = useState(-1);
   const tags = area < 0 ? null : AREAS[area][1];
   const strong = (e: Expert) => !tags || e.skills.some((s) => tags.includes(s.tag) && s.level > 1);
@@ -141,7 +144,7 @@ function Everyone() {
         ))}
       </div>
       <ul className="everyone">
-        {[...EXPERTS].sort((a, b) => Number(strong(b)) - Number(strong(a))).map((e) => (
+        {[...experts].sort((a, b) => Number(strong(b)) - Number(strong(a))).map((e) => (
           <li key={e.id} className={strong(e) ? '' : 'away'}>
             <a href={href(`/uzman/${e.id}`)}>
               <Face id={e.id} size={112} />
@@ -151,7 +154,7 @@ function Everyone() {
           </li>
         ))}
       </ul>
-      <p className="soft small">Kişiler kurgusaldır. Gerçek çalışan dizini bu sürümde yok.</p>
+      {experts.some((e) => e.synthetic) && <p className="soft small">Kişiler kurgusaldır. Gerçek çalışan dizini bu sürümde yok.</p>}
     </div>
   );
 }
@@ -201,7 +204,7 @@ function Person({ expert: e, match, query, bare }: { expert: Expert; match?: Exp
       <button type="button" className="b main big" onClick={() => setDraft(true)}>
         <Send size={19} aria-hidden /> Mesaj hazırla
       </button>
-      <small className="soft">Kurgusal kişi</small>
+      {e.synthetic && <small className="soft">Kurgusal kişi</small>}
       {draft && <Draft expert={e} match={match} query={query} onClose={() => setDraft(false)} />}
     </article>
   );
@@ -258,7 +261,7 @@ function Draft({ expert: e, match, query, onClose }: { expert: Expert; match?: E
 
 export function ExpertDetail({ id }: { id?: string }) {
   const { completed } = useAppState();
-  const e = id ? EXPERT_BY_ID[id] : undefined;
+  const e = useExperts().find((x) => x.id === id);
   if (!e) return <PageHead title="Bu kişi haritada yok" tabs={askTabs('find')} />;
   const strong = new Set(e.skills.filter((s) => s.level >= 2).map((s) => s.tag));
   const modules = MODULES.filter((m) => strong.has(m.tags[0]))

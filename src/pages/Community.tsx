@@ -4,13 +4,14 @@ import { Face } from '../components/Face';
 import { PageHead } from '../components/PageHead';
 import { CopyButton, downloadFile } from '../components/parts';
 import { MENTOR_DURATIONS, MENTOR_FORMATS, STUDY_GROUP } from '../data/community';
-import { EXPERTS, EXPERT_BY_ID } from '../data/experts';
 import { ROLES, ROLE_BY_ID } from '../data/roles';
 import type { RoleId } from '../data/types';
 import { findExpertsSync } from '../lib/matcher';
 import { href } from '../lib/router';
 import { addMentorRequest, removeMentorRequest, useAppState, type MentorRequest } from '../lib/store';
 import { askTabs } from './Experts';
+import type { Expert } from '../data/types';
+import { useExperts } from '../services/live';
 
 const WEEK_ICON: LucideIcon[] = [Brain, PenLine, ShieldCheck, Users, Rocket, Flag];
 const RULES: [LucideIcon, string][] = [
@@ -62,7 +63,8 @@ export function Community() {
   );
 }
 
-function asText(r: MentorRequest): string {
+function asText(r: MentorRequest, experts: Expert[]): string {
+  const people = experts.filter((e) => r.suggestedMentorIds.includes(e.id));
   return [
     'Mentor talebi',
     `Ad: ${r.name}`,
@@ -70,12 +72,13 @@ function asText(r: MentorRequest): string {
     `Konu: ${r.topic}`,
     `Hedef: ${r.goal}`,
     `${r.format}, ${r.duration}`,
-    `Mentor adayı (kurgusal): ${r.suggestedMentorIds.map((id) => EXPERT_BY_ID[id]?.name).filter(Boolean).join(', ') || 'yok'}`,
+    `Mentor adayı${people.some((e) => e.synthetic) ? ' (kurgusal)' : ''}: ${people.map((e) => e.name).join(', ') || 'yok'}`,
   ].join('\n');
 }
 
 export function MentorForm() {
   const { profile, mentorRequests } = useAppState();
+  const experts = useExperts();
   const [name, setName] = useState(profile?.name ?? '');
   const [role, setRole] = useState<RoleId>(profile?.role ?? 'backend');
   const [topic, setTopic] = useState('');
@@ -88,7 +91,7 @@ export function MentorForm() {
   const [editMe, setEditMe] = useState(!known);
 
   // Yazdıkça adaylar belirir
-  const people = topic.trim().length > 2 ? findExpertsSync(EXPERTS, `${topic} ${goal}`, { role, mentorsOnly: true, limit: 3 }).matches : [];
+  const people = topic.trim().length > 2 ? findExpertsSync(experts, `${topic} ${goal}`, { role, mentorsOnly: true, limit: 3 }).matches : [];
 
   const ids = people.map((m) => m.expert.id);
   const picked = chosen.filter((id) => ids.includes(id));
@@ -120,9 +123,9 @@ export function MentorForm() {
           <div className="stack">
             <h2>Talebin hazır</h2>
             <p>Kopyala, AI Community ekibine gönder.</p>
-            <pre className="prompt-text panel">{asText(made)}</pre>
+            <pre className="prompt-text panel">{asText(made, experts)}</pre>
             <div className="row">
-              <CopyButton text={asText(made)} kind="main" />
+              <CopyButton text={asText(made, experts)} kind="main" />
               <button type="button" className="b" onClick={() => downloadFile(`mentor-talebi-${made.id}.json`, JSON.stringify(made, null, 2))}>
                 <Download size={18} aria-hidden /> Dosya
               </button>
@@ -185,13 +188,13 @@ export function MentorForm() {
             </div>
             )}
             <button type="submit" className="b main big">
-              {picked.length === 1 ? `${EXPERT_BY_ID[picked[0]].name} için talep hazırla` : 'Talebi hazırla'} <ArrowRight size={19} aria-hidden />
+              {picked.length === 1 ? `${people.find((m) => m.expert.id === picked[0])?.expert.name} için talep hazırla` : 'Talebi hazırla'} <ArrowRight size={19} aria-hidden />
             </button>
           </form>
         )}
         <aside className="candidates" aria-live="polite">
           {made
-            ? made.suggestedMentorIds.map((id) => EXPERT_BY_ID[id]).map((e) => (
+            ? experts.filter((e) => made.suggestedMentorIds.includes(e.id)).map((e) => (
                 <a key={e.id} href={href(`/uzman/${e.id}`)}>
                   <Face id={e.id} size={92} />
                   <span>
@@ -233,7 +236,7 @@ export function MentorForm() {
                   <strong>{r.topic}</strong>
                   <small>{new Date(r.createdAt).toLocaleDateString('tr-TR')}</small>
                 </span>
-                <CopyButton text={asText(r)} />
+                <CopyButton text={asText(r, experts)} />
                 <button type="button" className="b icon" aria-label={`${r.topic} talebini sil`} onClick={() => removeMentorRequest(r.id)}>
                   <Trash2 size={18} aria-hidden />
                 </button>

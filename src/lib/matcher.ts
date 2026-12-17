@@ -5,7 +5,7 @@ import { contentTokens, normalize, phraseMatches, tokenize, wordMatches } from '
 // Çevrimdışı "Kime sorayım?" motoru: serbest metindeki konuları etiket sözlüğüyle tanır,
 // uzmanları beceri seviyelerine göre puanlar ve her önerinin gerekçesini döndürür.
 // İleride bu dosyanın yerine (veya önüne) bir LLM/embedding servisi konabilir;
-// arayüz src/services/expertFinder.ts üzerinden kullanır.
+// arayüz src/services/live.ts üzerinden kullanır.
 
 export interface DetectedTag {
   tag: TagId;

@@ -19,6 +19,9 @@ function serviceWorker(): Plugin {
   };
 }
 
+// Sunucu adresi verilmezse uygulama sunucusuz derlenir (bkz. docs/MIMARI.md)
+process.env.VITE_PUSULA_API ??= '';
+
 export default defineConfig({
   base: './',
   plugins: [react(), viteSingleFile(), serviceWorker()],

@@ -124,8 +124,8 @@ export interface Expert {
   availability: string;
   channel: string;
   mentoring: boolean;
-  /** MVP kapsamında tüm uzmanlar sentetiktir; gerçek çalışan dizini kapsam dışı. */
-  synthetic: true;
+  /** Kurgusal kişi. Gerçek dizinden gelen kişilerde yoktur. */
+  synthetic?: boolean;
 }
 
 // ---- Kendini sına (modül sonu mini test) ----

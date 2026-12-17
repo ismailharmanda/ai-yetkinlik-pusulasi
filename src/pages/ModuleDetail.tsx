@@ -9,7 +9,6 @@ import { FillPrompt } from '../components/FillPrompt';
 import { Quiz } from '../components/Quiz';
 import { Sheet } from '../components/parts';
 import { DIAGRAMS } from '../data/diagrams';
-import { EXPERTS } from '../data/experts';
 import { MODULE_BY_ID, modulesOfTrack } from '../data/modules';
 import { TAG_BY_ID } from '../data/tags';
 import type { GlossaryTerm, Module } from '../data/types';
@@ -20,6 +19,7 @@ import { useLearning } from '../lib/progress';
 import { formatMinutes, lessonMinutes } from '../lib/route';
 import { href, navigate } from '../lib/router';
 import { markCompleted, saveNote, savePractice, toggleCompleted } from '../lib/store';
+import { useExperts } from '../services/live';
 
 // Ders oynatıcı: ekran başına tek fikir.
 // Kapak → dersler → uygulama → prompt → tuzaklar → test → bayrak.
@@ -352,7 +352,7 @@ function Finish({ module: m, next }: { module: Module; next?: Module }) {
 
 function Help({ module: m, onClose }: { module: Module; onClose: () => void }) {
   const L = useLearning();
-  const people = expertsForModule(EXPERTS, m, L.state.profile?.role, 3);
+  const people = expertsForModule(useExperts(), m, L.state.profile?.role, 3);
   return (
     <Sheet title="Kime sorayım?" onClose={onClose}>
       <ul className="helpers">

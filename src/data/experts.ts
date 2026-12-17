@@ -1,7 +1,7 @@
 import type { Expert } from './types';
 
 // SENTETİK uzman kartları. Kişiler kurgusaldır; gerçek çalışan dizini MVP kapsamı dışındadır.
-// Gerçek dizine geçildiğinde bu dosya bir API çağrısıyla değiştirilir (bkz. src/services/expertFinder.ts).
+// Gerçek dizine geçildiğinde bu dosya bir API çağrısıyla değiştirilir (bkz. src/services/ports.ts).
 
 export const EXPERTS: Expert[] = [
   {

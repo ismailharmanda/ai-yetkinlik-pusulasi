@@ -10,9 +10,11 @@ import { QUIZ_COUNT } from '../data/quizzes';
 import { ROLES, ROLE_BY_ID } from '../data/roles';
 import { useLearning } from '../lib/progress';
 import { href, navigate } from '../lib/router';
+import { useExperts } from '../services/live';
 
 export function Home() {
   const L = useLearning();
+  const experts = useExperts();
   const { profile, completed } = L.state;
   const next = L.route?.phases.flatMap((p) => p.items).find((i) => i.required && !completed.includes(i.module.id));
   const back = !!profile && !profile.demo;
@@ -73,7 +75,7 @@ export function Home() {
           <span>
             {ROLES.length} rol, {MODULES.length} modül, {QUIZ_COUNT} soru. Hepsi cihazında, internetsiz de açılır.
           </span>
-          <span>Uzman kartları kurgusaldır. Ekip A, AI Community</span>
+          <span>{experts.some((e) => e.synthetic) && 'Uzman kartları kurgusaldır. '}Tokenizer, AI Community</span>
         </div>
       </footer>
     </>

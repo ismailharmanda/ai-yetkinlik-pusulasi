@@ -1,6 +1,5 @@
 import { Award, Compass, HandHeart, Languages, MessagesSquare, PenLine, Route, Search, Settings, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { EXPERTS } from '../data/experts';
 import { GLOSSARY } from '../data/glossary';
 import { MODULES } from '../data/modules';
 import { ROLE_BY_ID } from '../data/roles';
@@ -10,6 +9,8 @@ import { detectTags, rankExpertsByTags } from '../lib/matcher';
 import { href, navigate } from '../lib/router';
 import { contentTokens } from '../lib/text';
 import { Face } from './Face';
+import type { Expert } from '../data/types';
+import { useExperts } from '../services/live';
 
 interface Hit {
   title: string;
@@ -34,7 +35,7 @@ const PAGES: Hit[] = (
   ] as [string, string, string, string, LucideIcon][]
 ).map(([title, sub, to, color, I]) => ({ title, sub, to, color, mark: icon(I), score: 0 }));
 
-function search(q: string): Hit[] {
+function search(q: string, experts: Expert[]): Hit[] {
   const words = contentTokens(q);
   if (!words.length) return PAGES;
   const need = Math.ceil(words.length * 0.6);
@@ -55,8 +56,8 @@ function search(q: string): Hit[] {
     add(s && s + 0.3, { title: g.term.replace(/\s*\(.*\)/, ''), sub: 'Terim', to: `/sozluk/${g.id}`, color: 'var(--land-library)', mark: icon(Languages) });
   }
   const tags = detectTags(q);
-  const byTopic = tags.length ? rankExpertsByTags(EXPERTS, tags, { limit: 3 }).filter((m) => !m.relatedOnly).map((m) => m.expert) : [];
-  for (const e of EXPERTS) {
+  const byTopic = tags.length ? rankExpertsByTags(experts, tags, { limit: 3 }).filter((m) => !m.relatedOnly).map((m) => m.expert) : [];
+  for (const e of experts) {
     const s = byTopic.includes(e) ? need : match(e.name) && match(e.name) + 1;
     add(s, { title: e.name, sub: e.title, to: `/uzman/${e.id}`, color: 'transparent', mark: <Face id={e.id} size={44} /> });
   }
@@ -67,7 +68,8 @@ export function SearchModal({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const list = useMemo(() => search(q), [q]);
+  const experts = useExperts();
+  const list = useMemo(() => search(q, experts), [q, experts]);
   const asking = q.trim().length > 0;
   const count = list.length + (asking ? 1 : 0);
 
