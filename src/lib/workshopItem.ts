@@ -46,18 +46,22 @@ export const hasSecret = (text: string) => SECRET.some((r) => r.test(text));
 export const hasFile = (k: Kind) => k === 'skill' || k === 'agent';
 export const hasCommand = (k: Kind) => k === 'mcp' || k === 'plugin';
 
+/** Atölyenin kendi sayfa adresleri */
+const RESERVED = ['ekle', 'kur'];
+
 /** Yayına engel olan eksikler. Boş liste: hazır. */
 export function problems(i: WorkshopItem): string[] {
   const out: string[] = [];
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(i.id)) out.push('Adı harf ya da rakam içermeli.');
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(i.id) || RESERVED.includes(i.id)) out.push('Başka bir ad seç.');
   if (!KIND_IDS.includes(i.kind)) out.push('Türü seç.');
   if (i.title.trim().length < 3) out.push('Adını yaz.');
   if (i.does.trim().length < 15) out.push('Ne işe yaradığını bir cümleyle yaz.');
   if (i.does.length > 140) out.push('Açıklama en fazla 140 karakter olsun.');
   if (!i.by.trim()) out.push('Kimin eklediğini yaz.');
+  if (i.link && !/^https:\/\//.test(i.link)) out.push('Kaynak bağlantısı https ile başlamalı.');
   if (hasCommand(i.kind)) {
     if (!i.install?.trim()) out.push('Kurulum komutunu yaz.');
-    if (!/^https:\/\//.test(i.link ?? '')) out.push('Kaynağının https bağlantısını ekle.');
+    if (!i.link) out.push('Kaynağının https bağlantısını ekle.');
   } else if ((i.body ?? '').trim().length < 20) out.push(hasFile(i.kind) ? 'Dosyanın içeriğini ekle.' : 'Prompt’u yaz.');
   if (hasFile(i.kind) && i.body?.trim() && !/^---\n[\s\S]*?\bname:\s*\S[\s\S]*?\bdescription:\s*\S[\s\S]*?\n---/.test(i.body.trim())) out.push('Dosya, name ve description içeren bir başlıkla (---) başlamalı.');
   if (i.kind !== 'prompt' && !i.access?.trim()) out.push('Neye eriştiğini yaz.');
@@ -76,6 +80,11 @@ export const slug = (title: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 48)
     .replace(/-+$/, '');
+
+/** Öğenin ekibe gönderilen ve src/data/atolye içine konan hali. */
+export function itemFile({ pending: _, ...item }: WorkshopItem): string {
+  return `${JSON.stringify(item, null, 2)}\n`;
+}
 
 /** Dosyanın projede duracağı yer. Skill klasörü komutun adıdır. */
 export function filePath(i: WorkshopItem): string {

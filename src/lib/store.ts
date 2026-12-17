@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { RoleId } from '../data/types';
 import type { Profile } from './route';
-import type { WorkshopItem } from './workshopItem';
+import { problems, type WorkshopItem } from './workshopItem';
 
 // Kullanıcı durumu yalnızca bu cihazda (localStorage) tutulur. Sunucu yok, hesap yok.
 // Tarayıcı depolamaya izin vermezse (gizli pencere vb.) uygulama bellekte çalışmaya devam eder.
@@ -247,7 +247,7 @@ export function importState(json: string): boolean {
       quizResults: isRecord(parsed.quizResults) ? (parsed.quizResults as AppState['quizResults']) : {},
       notes: isRecord(parsed.notes) ? (parsed.notes as AppState['notes']) : {},
       savedPrompts: Array.isArray(parsed.savedPrompts) ? parsed.savedPrompts : [],
-      workshop: Array.isArray(parsed.workshop) ? parsed.workshop : [],
+      workshop: Array.isArray(parsed.workshop) ? parsed.workshop.filter((i) => problems(i).length === 0) : [],
       practice: isRecord(parsed.practice) ? (parsed.practice as AppState['practice']) : {},
       assessment: isRecord(parsed.assessment) ? (parsed.assessment as AppState['assessment']) : null,
       seenBadges: Array.isArray(parsed.seenBadges) ? parsed.seenBadges : [],

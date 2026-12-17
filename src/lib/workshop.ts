@@ -1,6 +1,7 @@
 import { Blocks, Bot, GraduationCap, MessageSquareText, Plug, type LucideIcon } from 'lucide-react';
 import { MODULES } from '../data/modules';
 import type { Module, RoleId } from '../data/types';
+import { shortTitle } from '../data/visuals';
 import { contentTokens } from './text';
 import type { Kind, WorkshopItem } from './workshopItem';
 
@@ -43,7 +44,7 @@ const FROM_MODULES: Shown[] = MODULES.flatMap((m) =>
     id: `${m.id}-${i + 1}`,
     kind: 'prompt' as const,
     title: p.title,
-    does: p.prompt.replace(/\s+/g, ' '),
+    does: `${shortTitle(m)} dersinden.`,
     roles: m.track === 'core' ? [] : [m.track as RoleId],
     body: p.prompt,
     by: 'Tokenizer',
@@ -61,10 +62,15 @@ export function allItems(published: WorkshopItem[], mine: WorkshopItem[] = []): 
   return [...out.values()];
 }
 
+/** Rol bilinmiyorken önce bunlar: ne işe yaradığı ilk bakışta anlaşılanlar */
+const FIRST = ['Kötü haber e-postası', 'Legacy akışı açıklat', 'Flaky test analizi', 'MR ön incelemesi', 'Toplantıdan karar ve iş listesi', 'Eski kod rehberi', 'Test yazarı', 'Playwright', 'Figma', 'Güvenlik bekçisi'];
+
 export interface Filter {
   kind?: Kind | null;
   role?: RoleId | null;
   q?: string;
+  /** Süzmez, yalnızca bu role uyanları öne alır */
+  prefer?: RoleId;
 }
 
 /** Türler sırayla karışsın: ilk ekranda yalnızca prompt görünmesin. */
@@ -75,18 +81,24 @@ function mix(list: Shown[]): Shown[] {
   return out;
 }
 
-export function browse(all: Shown[], { kind, role, q = '' }: Filter): Shown[] {
+export function browse(all: Shown[], { kind, role, q = '', prefer }: Filter): Shown[] {
   const words = contentTokens(q);
   const list = all.filter((i) => {
     if (kind && i.kind !== kind) return false;
     if (role && i.roles.length > 0 && !i.roles.includes(role)) return false;
     if (!words.length) return true;
-    const hay = contentTokens(`${i.title} ${i.does} ${i.by} ${i.kind} ${i.module?.title ?? ''}`);
+    const hay = contentTokens(`${i.title} ${i.does} ${i.by} ${i.kind} ${i.kind === 'prompt' ? i.body : ''}`);
     return words.every((w) => hay.some((h) => h.startsWith(w) || (w.length > 4 && h.startsWith(w.slice(0, -1)))));
   });
-  // Role özel olan, herkese açık olandan önce gelir
-  if (role) list.sort((a, b) => Number(b.roles.includes(role)) - Number(a.roles.includes(role)));
+  // Role özel olan, herkese açık olandan; o da başka role özel olandan önce gelir
+  const near = role ?? prefer;
+  const rank = (i: Shown) => (i.roles.includes(near!) ? 0 : i.roles.length === 0 ? 1 : 2);
+  const order = (i: Shown) => (FIRST.indexOf(i.title) + FIRST.length + 1) % (FIRST.length + 1);
+  list.sort((a, b) => (near ? rank(a) - rank(b) : order(a) - order(b)));
   const own = list.filter((i) => i.mine || i.pending);
   const rest = list.filter((i) => !i.mine && !i.pending);
   return [...own, ...(kind ? rest : mix(rest))];
 }
+
+/** Ekleyen kişinin dosyayla birlikte ekibe göndereceği mesaj */
+export const messageFor = (i: WorkshopItem) => `Merhaba, Atölye’ye bir ${i.kind === 'mcp' ? 'MCP' : i.kind} eklemek istiyorum: ${i.title}\n${i.does}\n\nDosyası ekte: ${i.id}.json`;
