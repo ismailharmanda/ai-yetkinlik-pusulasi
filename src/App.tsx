@@ -102,7 +102,7 @@ export function App() {
   useEffect(() => setSearching(false), [loc.path]);
 
   return (
-    <div className="app" style={land(here.color)}>
+    <div className={`app ${['modul', 'sihirbaz'].includes(loc.segments[0]) ? 'focus' : ''}`} style={land(here.color)}>
       <div className="rail no-print">
         <a className="logo" href={href('/')} aria-label="AI Yetkinlik Pusulası, ana sayfa">
           <Logo size={46} />
