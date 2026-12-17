@@ -34,3 +34,6 @@ main > * { animation: fade 0.3s; }
 .toast .b { background: var(--flag); color: var(--on-flag); }
 .toast .x { border: 0; background: none; padding: 6px; color: inherit; }
 @media (max-width: 899px) { .toasts { bottom: calc(88px + env(safe-area-inset-bottom)); } }
+.head .tabs { width: 100%; }
+.needle { transform-origin: 50% 50%; transform-box: view-box; animation: settle 7s ease-in-out infinite; }
+@keyframes settle { 0%, 100% { transform: rotate(28deg); } 20% { transform: rotate(52deg); } 35% { transform: rotate(34deg); } 55% { transform: rotate(44deg); } 75% { transform: rotate(38deg); } }

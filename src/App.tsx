@@ -1,33 +1,27 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Icon, type IconName } from './components/Icon';
+import { Search, Settings as SettingsIcon, ShieldCheck, Wifi, WifiOff } from 'lucide-react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { Logo } from './components/Logo';
 import { SearchModal } from './components/SearchModal';
 import { Toasts } from './components/Toasts';
 import { useOfflineStatus } from './lib/offline';
+import { PLACES, placeOf } from './lib/places';
 import { href, useLocation, useScrollTopOnPathChange, type Location } from './lib/router';
-import { setTheme, useAppState, type ThemeChoice } from './lib/store';
+import { useAppState } from './lib/store';
 import { Catalog } from './pages/Catalog';
 import { Certificate } from './pages/Certificate';
-import { Compass } from './pages/Compass';
-import { Glossary } from './pages/Glossary';
-import { Prompts } from './pages/Prompts';
 import { Community, MentorForm } from './pages/Community';
+import { Compass } from './pages/Compass';
 import { DemoLauncher } from './pages/Demo';
 import { ExpertDetail, Experts } from './pages/Experts';
+import { Glossary } from './pages/Glossary';
 import { Home } from './pages/Home';
 import { ModuleDetail } from './pages/ModuleDetail';
 import { MyRoute } from './pages/MyRoute';
+import { Prompts } from './pages/Prompts';
 import { Settings } from './pages/Settings';
 import { Wizard } from './pages/Wizard';
 
-const NAV: { to: string; label: string; icon: IconName; match: (l: Location) => boolean }[] = [
-  { to: '/', label: 'Pusula', icon: 'compass', match: (l) => l.path === '/' },
-  { to: '/rotam', label: 'Rotam', icon: 'route', match: (l) => ['rotam', 'sihirbaz', 'modul', 'pusulam', 'belge'].includes(l.segments[0]) },
-  { to: '/uzmanlar', label: 'Kime sorayım?', icon: 'users', match: (l) => ['uzmanlar', 'uzman'].includes(l.segments[0]) },
-  { to: '/mufredat', label: 'Kütüphane', icon: 'book', match: (l) => ['mufredat', 'prompt', 'sozluk'].includes(l.segments[0]) },
-  { to: '/topluluk', label: 'Topluluk', icon: 'chat', match: (l) => l.segments[0] === 'topluluk' },
-];
-
-function route(loc: Location): ReactNode {
+function screen(loc: Location): ReactNode {
   const [a, b] = loc.segments;
   switch (a) {
     case undefined:
@@ -37,7 +31,7 @@ function route(loc: Location): ReactNode {
     case 'rotam':
       return <MyRoute view={loc.query.get('gorunum') === 'hafta' ? 'weeks' : 'phases'} />;
     case 'modul':
-      return <ModuleDetail id={b} />;
+      return <ModuleDetail key={b} id={b} />;
     case 'uzmanlar':
       return <Experts query={loc.query.get('q') ?? ''} />;
     case 'uzman':
@@ -59,16 +53,27 @@ function route(loc: Location): ReactNode {
     case 'demo':
       return <DemoLauncher personaId={b} target={loc.query.get('hedef')} />;
     default:
-      return <NotFound />;
+      return (
+        <div className="wrap band stack">
+          <h1>Haritada böyle bir yer yok</h1>
+          <p>
+            <a className="b main" href={href('/')}>
+              Haritaya dön
+            </a>
+          </p>
+        </div>
+      );
   }
 }
 
+const land = (color: string) => ({ '--place': color }) as CSSProperties;
+
 export function App() {
   const loc = useLocation();
-  useScrollTopOnPathChange(loc.path);
-  const status = useOfflineStatus();
+  const here = placeOf(loc);
   const { theme } = useAppState();
-  const [searchOpen, setSearchOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
+  useScrollTopOnPathChange(loc.path);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -80,115 +85,63 @@ export function App() {
     const onKey = (ev: KeyboardEvent) => {
       const t = ev.target;
       const typing = t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
-      const k = ev.key;
-      if ((k === 'k' && (ev.metaKey || ev.ctrlKey)) || (k === '/' && !typing)) {
+      if ((ev.key === 'k' && (ev.metaKey || ev.ctrlKey)) || (ev.key === '/' && !typing)) {
         ev.preventDefault();
-        setSearchOpen(true);
+        setSearching(true);
       }
     };
+    const open = () => setSearching(true);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('pusula:ara', open);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pusula:ara', open);
+    };
   }, []);
 
-  useEffect(() => setSearchOpen(false), [loc.path]);
+  useEffect(() => setSearching(false), [loc.path]);
 
   return (
-    <div className="app">
-      <a className="skip-link" href="#icerik" onClick={(e) => { e.preventDefault(); document.getElementById('icerik')?.focus(); }}>
-        İçeriğe geç
-      </a>
-      <header className="topbar">
-        <div className="topbar-inner">
-          <a className="brand" href={href('/')}>
-            <span className="brand-mark" aria-hidden="true">
-              <Icon name="compass" size={20} />
-            </span>
-            <span className="brand-text">
-              <strong>AI Yetkinlik Pusulası</strong>
-              <small>adesso içi · AI Community</small>
-            </span>
-          </a>
-          <nav className="nav-desktop" aria-label="Ana menü">
-            {NAV.map((n) => (
-              <a key={n.to} href={href(n.to)} className={n.match(loc) ? 'active' : ''} aria-current={n.match(loc) ? 'page' : undefined}>
-                {n.label}
-              </a>
-            ))}
-          </nav>
-          <div className="topbar-right">
-            <button type="button" className="search-btn" onClick={() => setSearchOpen(true)} aria-label="Ara (Ctrl+K)" title="Ara (Ctrl+K ya da /)">
-              <Icon name="search" size={16} />
-              <span>Ara</span>
-              <kbd>⌘K</kbd>
-            </button>
-            <StatusPill online={status.online} mode={status.mode} />
-            <ThemeButton theme={theme} />
-            <a className={`icon-btn ${loc.segments[0] === 'ayarlar' ? 'active' : ''}`} href={href('/ayarlar')} aria-label="Ayarlar ve veriler" title="Ayarlar ve veriler">
-              <Icon name="sliders" />
+    <div className="app" style={land(here.color)}>
+      <div className="rail no-print">
+        <a className="logo" href={href('/')} aria-label="AI Yetkinlik Pusulası, ana sayfa">
+          <Logo size={46} />
+        </a>
+        <nav aria-label="Ana menü">
+          {PLACES.map((p) => (
+            <a key={p.id} className="stop" href={href(p.to)} style={land(p.color)} title={p.purpose} aria-current={p.id === here.id ? 'page' : undefined}>
+              <p.icon size={23} aria-hidden />
+              <span>{p.label}</span>
             </a>
-          </div>
-        </div>
-      </header>
-
-      <main id="icerik" tabIndex={-1} className="main">
-        {route(loc)}
-      </main>
-
-      <footer className="site-footer">
-        <span>AI Yetkinlik Pusulası · Ekip A · MVP</span>
-        <span>Uzman kartları sentetiktir. Tüm içerik bu cihazda; hiçbir veri dışarı gönderilmez.</span>
-      </footer>
-
-      {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} />}
-      <Toasts />
-
-      <nav className="nav-mobile" aria-label="Ana menü">
-        {NAV.map((n) => (
-          <a key={n.to} href={href(n.to)} className={n.match(loc) ? 'active' : ''} aria-current={n.match(loc) ? 'page' : undefined}>
-            <Icon name={n.icon} size={20} />
-            <span>{n.label === 'Kime sorayım?' ? 'Uzman' : n.label}</span>
+          ))}
+        </nav>
+        <div className="foot">
+          <button type="button" className="stop" onClick={() => setSearching(true)} title="Ctrl+K ya da /">
+            <Search size={21} aria-hidden /> Ara
+          </button>
+          <a className="stop" href={href('/ayarlar')}>
+            <SettingsIcon size={21} aria-hidden /> Ayarlar
           </a>
-        ))}
-      </nav>
+          <NetStatus />
+        </div>
+      </div>
+      <main id="icerik" tabIndex={-1}>
+        {screen(loc)}
+      </main>
+      {searching && <SearchModal onClose={() => setSearching(false)} />}
+      <Toasts />
     </div>
   );
 }
 
-const THEME_NEXT: Record<ThemeChoice, ThemeChoice> = { system: 'light', light: 'dark', dark: 'system' };
-const THEME_LABEL: Record<ThemeChoice, string> = { system: 'Tema: sistem', light: 'Tema: açık', dark: 'Tema: koyu' };
-
-function ThemeButton({ theme }: { theme: ThemeChoice }) {
-  return (
-    <button type="button" className="icon-btn" onClick={() => setTheme(THEME_NEXT[theme])} aria-label={`${THEME_LABEL[theme]} — değiştir`} title={`${THEME_LABEL[theme]} (değiştirmek için tıkla)`}>
-      <Icon name={theme === 'dark' ? 'moon' : theme === 'light' ? 'sun' : 'contrast'} />
-    </button>
-  );
-}
-
-function StatusPill({ online, mode }: { online: boolean; mode: string }) {
+function NetStatus() {
+  const { online, mode } = useOfflineStatus();
   const ready = mode === 'file' || mode === 'installed';
-  const text = !online ? 'Çevrimdışı' : ready ? 'Çevrimdışı hazır' : mode === 'dev' ? 'Geliştirme' : 'Çevrimiçi';
-  const title = !online
-    ? 'İnternet yok — tüm içerik cihazında olduğu için uygulama çalışmaya devam ediyor.'
-    : ready
-      ? 'İnternet kesilse de uygulama çalışır.'
-      : 'Sayfayı bir kez yeniledikten sonra çevrimdışı da açılır.';
+  const Icon = !online ? WifiOff : ready ? ShieldCheck : Wifi;
   return (
-    <a className={`status-pill ${!online ? 'is-offline' : ready ? 'is-ready' : ''}`} href={href('/ayarlar')} title={title}>
-      <Icon name={!online ? 'offline' : 'shield'} size={14} />
-      <span>{text}</span>
-    </a>
-  );
-}
-
-function NotFound() {
-  return (
-    <div className="page narrow">
-      <h1>Sayfa bulunamadı</h1>
-      <p className="lead">Aradığın sayfa yok ya da taşınmış.</p>
-      <a className="btn btn-primary" href={href('/')}>
-        Pusulaya dön
-      </a>
-    </div>
+    <span className="net" title={ready ? 'İnternet kesilse de çalışır' : 'Bir kez yenileyince internetsiz de açılır'}>
+      <Icon size={18} aria-hidden />
+      <span>{!online ? 'Çevrimdışı' : ready ? 'Çevrimdışı hazır' : 'Çevrimiçi'}</span>
+    </span>
   );
 }
