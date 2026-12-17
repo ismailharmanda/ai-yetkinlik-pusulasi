@@ -56,7 +56,7 @@ export function problems(i: WorkshopItem): string[] {
   if (!KIND_IDS.includes(i.kind)) out.push('Türü seç.');
   if (i.title.trim().length < 3) out.push('Adını yaz.');
   if (i.does.trim().length < 15) out.push('Ne işe yaradığını bir cümleyle yaz.');
-  if (i.does.length > 140) out.push('Açıklama en fazla 140 karakter olsun.');
+  if (i.does.length > 100) out.push('Açıklama en fazla 100 karakter olsun.');
   if (!i.by.trim()) out.push('Kimin eklediğini yaz.');
   if (i.link && !/^https:\/\//.test(i.link)) out.push('Kaynak bağlantısı https ile başlamalı.');
   if (hasCommand(i.kind)) {

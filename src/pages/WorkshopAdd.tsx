@@ -98,7 +98,7 @@ export function WorkshopAdd({ kind, edit }: { kind?: string; edit?: string }) {
     if (!f) return;
     const text = (await f.text()).replace(/\r\n/g, '\n');
     const field = (k: string) => new RegExp(`^${k}:\\s*(.+)$`, 'm').exec(text.split('\n---')[0])?.[1].replace(/^["']|["']$/g, '').trim() ?? '';
-    set({ body: text, title: d.title || field('name').replace(/-/g, ' '), does: d.does || field('description').split(/(?<=\.)\s/)[0].slice(0, 140) });
+    set({ body: text, title: d.title || field('name').replace(/-/g, ' '), does: d.does || field('description').split(/(?<=\.)\s/)[0].slice(0, 100) });
   }
 
   if (made) {
@@ -196,7 +196,7 @@ export function WorkshopAdd({ kind, edit }: { kind?: string; edit?: string }) {
           </label>
           <label className="field">
             Ne işe yarar?
-            <input id="a-ise" value={d.does} maxLength={140} onChange={(e) => set({ does: e.target.value })} placeholder="Tek cümle: kime, ne kazandırır?" />
+            <input id="a-ise" value={d.does} maxLength={100} onChange={(e) => set({ does: e.target.value })} placeholder="Tek cümle: kime, ne kazandırır?" />
           </label>
           {d.kind !== 'prompt' && (
             <div className="two">
