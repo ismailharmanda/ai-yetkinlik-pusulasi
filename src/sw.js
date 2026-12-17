@@ -20,9 +20,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  const url = new URL(req.url);
-  // Sunucu cevapları önbelleğe girmez: yoksa herkes eski veriyi görür
-  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/')) return;
+  // Yalnızca uygulamanın kendi dosyaları. API cevabı ve giriş sayfası önbelleğe girmez,
+  // yoksa herkes eski veriyi görür ve ikinci kez giriş yapılamaz.
+  const own = ASSETS.map((a) => new URL(a, self.registration.scope).href);
+  if (req.method !== 'GET' || !own.includes(req.url.split(/[?#]/)[0])) return;
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       const network = fetch(req)
