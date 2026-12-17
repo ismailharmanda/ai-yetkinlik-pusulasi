@@ -1,7 +1,7 @@
 import { Check, Mountain, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { shortTitle, visualOf } from '../data/visuals';
-import { formatMinutes, type LearningRoute } from '../lib/route';
+import { lessonMinutes, type LearningRoute } from '../lib/route';
 import { href } from '../lib/router';
 import { Tree } from './Landscape';
 
@@ -42,7 +42,7 @@ function pathOf(pts: Pt[], cols: number, cell: number) {
   return d;
 }
 
-export function CourseMap({ route, completed, preview = false }: { route: LearningRoute; completed: string[]; preview?: boolean }) {
+export function CourseMap({ route, completed, preview = false, goals = false }: { route: LearningRoute; completed: string[]; preview?: boolean; goals?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
   useEffect(() => {
@@ -96,7 +96,7 @@ export function CourseMap({ route, completed, preview = false }: { route: Learni
           const done = completed.includes(m.id);
           const next = m.id === nextId;
           const [x, y] = L.pts[i];
-          const cls = `node ${m.track === 'core' ? 'core' : 'role'} ${done ? 'done' : ''} ${next && !preview ? 'next' : ''}`;
+          const cls = `node ${m.track === 'core' ? 'core' : 'role'} ${done ? 'done' : ''} ${next && !preview ? 'next' : ''} ${goals && item.goalMatch ? 'goal' : ''}`;
           return (
             <li key={m.id} style={{ left: x, top: y, animationDelay: `${0.1 + i * 0.08}s` }}>
               {preview ? (
@@ -117,10 +117,10 @@ export function CourseMap({ route, completed, preview = false }: { route: Learni
                   <strong>{shortTitle(m)}</strong>
                   {next ? (
                     <u>
-                      <Play size={14} fill="currentColor" aria-hidden /> {formatMinutes(m.durationMin)}
+                      <Play size={14} fill="currentColor" aria-hidden /> Başla, {lessonMinutes(m)} dk
                     </u>
                   ) : (
-                    <small>{done ? 'Tamam' : formatMinutes(m.durationMin)}</small>
+                    <small>{done ? 'Tamam' : `${lessonMinutes(m)} dk`}</small>
                   )}
                 </a>
               )}

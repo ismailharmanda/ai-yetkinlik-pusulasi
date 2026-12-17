@@ -6,9 +6,10 @@ import { ROLES } from '../data/roles';
 import type { GoalId, Level, RoleId } from '../data/types';
 import { ROLE_ICON } from '../data/visuals';
 import { scoreAssessment } from '../data/competency';
-import { buildRoute, formatMinutes } from '../lib/route';
+import { shortTitle } from '../data/visuals';
+import { buildRoute, lessonMinutes } from '../lib/route';
 import { href, navigate } from '../lib/router';
-import { saveProfile, useAppState } from '../lib/store';
+import { exitDemo, saveProfile, useAppState } from '../lib/store';
 
 // Dört ekran, ekran başına tek soru. Sağdaki harita her cevapla yeniden çizilir:
 // kullanıcı "bu soru neden soruluyor?" sorusunun cevabını görür.
@@ -32,10 +33,13 @@ const HOURS: [number, LucideIcon, string, string][] = [
 ];
 const ASKS = ['Rolün ne?', 'AI’ı ne kadar kullanıyorsun?', 'Ne istiyorsun?', 'Haftada ne kadar vaktin var?'];
 
-export function Wizard() {
-  const { profile, assessment } = useAppState();
-  const [step, setStep] = useState(0);
-  const [role, setRole] = useState<RoleId | null>(profile?.role ?? null);
+export function Wizard({ from }: { from: string | null }) {
+  const saved = useAppState();
+  const { assessment, completed } = saved;
+  const profile = saved.profile?.demo ? null : saved.profile;
+  const start = ROLES.find((r) => r.id === from)?.id;
+  const [step, setStep] = useState(start ? 1 : 0);
+  const [role, setRole] = useState<RoleId | null>(start ?? profile?.role ?? null);
   const [experience, setExperience] = useState<Level | null>(profile?.experience ?? null);
   const [goals, setGoals] = useState<GoalId[]>(profile?.goals ?? []);
   const [weeklyHours, setWeeklyHours] = useState<number>(profile?.weeklyHours ?? 4);
@@ -43,14 +47,18 @@ export function Wizard() {
 
   const draft = useMemo(
     () =>
-      role && buildRoute({ role, experience: experience ?? 1, goals: goals.length ? goals : ['productivity'], weeklyHours, createdAt: '' }, MODULES, assessment ? scoreAssessment(assessment.answers) : null),
-    [role, experience, goals, weeklyHours, assessment],
+      role && buildRoute({ role, experience: experience ?? 1, goals: goals.length ? goals : ['productivity'], weeklyHours, createdAt: '' }, MODULES, assessment ? scoreAssessment(assessment.answers) : null, completed),
+    [role, experience, goals, weeklyHours, assessment, completed],
   );
+  const stops = draft ? draft.weeks.flatMap((w) => w.items) : [];
+  const perStop = Math.round(stops.reduce((s, i) => s + lessonMinutes(i.module), 0) / Math.max(1, stops.length));
+  const extra = draft ? draft.phases[2].items.filter((i) => i.goalMatch && i.module.track !== role).map((i) => i.module) : [];
   const ready = [role !== null, experience !== null, goals.length > 0, true][step];
   const go = (n: number) => setTimeout(() => setStep(n), 260);
 
   function finish() {
     if (!role || !experience || !goals.length) return;
+    if (saved.profile?.demo) exitDemo();
     saveProfile({ role, experience, goals, weeklyHours, name: name.trim() || undefined, createdAt: new Date().toISOString() });
     navigate(href('/rotam'));
   }
@@ -124,10 +132,26 @@ export function Wizard() {
       <aside className="wizard-map" aria-live="polite">
         {draft ? (
           <>
-            <p>
-              <strong>{draft.weeks.flatMap((w) => w.items).length}</strong> durak <strong>{draft.weeks.length}</strong> hafta <strong>{formatMinutes(draft.requiredMinutes)}</strong>
-            </p>
-            <CourseMap route={draft} completed={[]} preview />
+            <ul className="sums">
+              <li>
+                <strong>{stops.length}</strong> durak
+              </li>
+              <li>
+                <strong>{draft.weeks.length}</strong> hafta
+              </li>
+              <li>
+                <strong>{perStop} dk</strong> ders başına
+              </li>
+            </ul>
+            <CourseMap route={draft} completed={[]} preview goals={step > 1 && goals.length > 0} />
+            {step > 1 && goals.length > 0 && (
+              <div className="goal-note">
+                <p>
+                  <i /> Hedefine en yakın duraklar
+                </p>
+                {extra.length > 0 && <p>Yan patikana eklendi: {extra.map(shortTitle).join(', ')}</p>}
+              </div>
+            )}
           </>
         ) : (
           <p className="wait">Rolünü seç, haritan burada çizilsin.</p>
