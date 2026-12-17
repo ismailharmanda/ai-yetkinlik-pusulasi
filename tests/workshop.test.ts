@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { ROLES } from '../src/data/roles';
+import { browse, FILES, findItem, WORKSHOP } from '../src/lib/workshop';
+import { filePath, hasSecret, KIND_IDS, problems, slug, type WorkshopItem } from '../src/lib/workshopItem';
+
+const roleIds = new Set<string>(ROLES.map((r) => r.id));
+const paths = Object.keys(import.meta.glob('../src/data/atolye/*.json'));
+
+describe('atölye dosyaları', () => {
+  it.each(FILES.map((i) => [i.id, i] as const))('%s yayına hazır', (_, item) => {
+    expect(problems(item)).toEqual([]);
+    expect(item.roles.every((r) => roleIds.has(r))).toBe(true);
+    expect(item.added).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    if (item.body && (item.kind === 'skill' || item.kind === 'agent')) expect(filePath(item)).toContain(item.id);
+  });
+
+  it('dosya adı öğenin kimliğiyle aynı, kimlikler tekil', () => {
+    expect(paths.map((p) => p.split('/').pop()!.replace('.json', '')).sort()).toEqual(FILES.map((i) => i.id).sort());
+    expect(new Set(WORKSHOP.map((i) => i.id)).size).toBe(WORKSHOP.length);
+  });
+
+  it('her türden örnek var', () => {
+    for (const k of KIND_IDS) expect(browse({ kind: k }).length).toBeGreaterThan(2);
+  });
+});
+
+describe('göz atma', () => {
+  it('rol seçince başka role özel olanlar gelmez, ortak olanlar kalır', () => {
+    const list = browse({ role: 'pm' });
+    expect(list.every((i) => i.roles.length === 0 || i.roles.includes('pm'))).toBe(true);
+    expect(list.some((i) => i.roles.length === 0)).toBe(true);
+  });
+
+  it('süzgeçsiz ilk ekranda bütün türler görünür', () => {
+    expect(new Set(browse({}).slice(0, 10).map((i) => i.kind)).size).toBe(KIND_IDS.length);
+  });
+
+  it('arama başlıkta ve açıklamada bulur', () => {
+    expect(browse({ q: 'kötü haber' })[0].title).toBe('Kötü haber e-postası');
+    expect(browse({ q: 'jira' }).some((i) => i.id === 'atlassian-mcp')).toBe(true);
+    expect(browse({ q: 'zzzz' })).toEqual([]);
+  });
+
+  it('benim eklediğim en başta durur', () => {
+    const mine: WorkshopItem = { id: 'benim', kind: 'prompt', title: 'Benim prompt', does: 'Deneme için yazılmış bir prompt.', roles: [], body: 'Şunu [konu] için özetle lütfen.', by: 'Deneme', added: '2026-12-17' };
+    expect(browse({}, [mine])[0].id).toBe('benim');
+    expect(findItem('benim', [mine])?.mine).toBe(true);
+  });
+});
+
+describe('ekleme kuralları', () => {
+  const base: WorkshopItem = { id: 'x', kind: 'prompt', title: 'Deneme', does: 'Bir şeyi kısaca özetler, o kadar.', roles: [], body: 'Aşağıdaki metni [N] maddede özetle.', by: 'Deneme', added: '2026-12-17' };
+
+  it('eksikleri söyler', () => {
+    expect(problems(base)).toEqual([]);
+    expect(problems({ ...base, body: '' })).toHaveLength(1);
+    expect(problems({ ...base, kind: 'mcp', body: undefined })).toHaveLength(3);
+    expect(problems({ ...base, kind: 'skill', access: 'Okur', body: 'Başlığı olmayan uzun bir dosya içeriği' })).toHaveLength(1);
+  });
+
+  it('gizli bilgiyi yakalar, kurala benzeyen metne takılmaz', () => {
+    const fake = ['ghp', 'A1b2C3d4E5f6G7h8'].join('_');
+    expect(hasSecret(`kullan: ${fake}`)).toBe(true);
+    expect(hasSecret('TCKN 12345678901')).toBe(true);
+    expect(hasSecret('Yaz: biri@ornek.com')).toBe(true);
+    expect(hasSecret('Şifre, token ve anahtarları maskele. Token: <GIZLI>')).toBe(false);
+  });
+
+  it('Türkçe addan temiz kimlik üretir', () => {
+    expect(slug('MR ön incelemesi')).toBe('mr-on-incelemesi');
+    expect(slug('  İş Çıkışı: Şeffaf Özet!  ')).toBe('is-cikisi-seffaf-ozet');
+  });
+});

@@ -1,0 +1,12 @@
+{
+  "id": "toplanti-ozeti",
+  "kind": "skill",
+  "title": "Toplantıdan karar ve iş listesi",
+  "does": "Toplantı notunu karar, iş ve açık soru olarak ayırır. Sahibi belli olmayanı uydurmaz.",
+  "roles": [],
+  "body": "---\nname: toplanti-ozeti\ndescription: Toplantı notunu ya da dökümünü karar, iş ve açık soru listesine çevirir. Kullanıcı toplantı notu verip \"özetle\", \"aksiyonları çıkar\" dediğinde kullan.\n---\n\n# Toplantıdan karar ve iş listesi\n\n## Önce\n\nNotta müşteri adı, kişisel bilgi ya da gizli tutar varsa dur ve maskelenmesini iste.\n\n## Dört kova\n\n1. **Kararlar:** Üzerinde anlaşılan şeyler. \"Bakarız\", \"olabilir\" karar değildir.\n2. **İşler:** Ne, kim, ne zaman. Biri eksikse o alana \"belli değil\" yaz. Tahmin etme.\n3. **Açık sorular:** Cevapsız kalanlar ve kimin cevaplaması gerektiği.\n4. **Riskler:** Konuşmada geçen endişeler.\n\n## Çıktı\n\n- En üste iki cümlelik özet: toplantı neden yapıldı, ne değişti.\n- İşleri tablo olarak ver: İş, Sahibi, Tarih.\n- Her karar ve işin yanına, notta dayandığı cümleyi kısa alıntı olarak ekle.\n- En sonda \"belli değil\" yazan satırları tekrar listele; toplantı sahibi bunları tamamlasın.\n",
+  "access": "Verdiğin notu okur. Başka dosyaya bakmaz.",
+  "tryWith": "Bu toplantı notundan kararları ve işleri çıkar",
+  "by": "Tokenizer",
+  "added": "2026-12-17"
+}

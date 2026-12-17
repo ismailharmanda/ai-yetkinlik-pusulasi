@@ -1,0 +1,16 @@
+{
+  "id": "story-yaz",
+  "kind": "skill",
+  "title": "Gereksinimden user story",
+  "does": "Dağınık isteği user story ve kabul kriterine çevirir, eksikleri soru olarak sorar.",
+  "roles": [
+    "analyst",
+    "pm",
+    "qa"
+  ],
+  "body": "---\nname: story-yaz\ndescription: Gereksinim metnini user story ve Gherkin kabul kriterlerine çevirir. Kullanıcı bir istek ya da gereksinim verip \"story yaz\", \"kabul kriteri çıkar\" dediğinde kullan.\n---\n\n# Gereksinimden user story\n\n## Adımlar\n\n1. Metni oku. Yazmaya başlamadan önce en fazla 5 soru sor: kim kullanacak, neden istiyor, sınır nerede, hata olursa ne olsun, nasıl ölçülecek.\n2. Cevap gelmeyen soruyu \"Varsayım\" başlığı altında açıkça yaz.\n3. Tek sprintte bitmeyecek isteği böl. Her parça tek başına işe yaramalı.\n\n## Biçim\n\n**Başlık:** Kısa, fiille biten\n\n**Story:** [rol] olarak [amaç] istiyorum, çünkü [değer].\n\n**Kabul kriterleri:**\n\n```gherkin\nSenaryo: ...\n  Diyelim ki ...\n  Eğer ki ...\n  O zaman ...\n```\n\nHer story için en az bir olumlu, bir olumsuz ve bir sınır durumu yaz.\n\n## Kontrol\n\n- \"Hızlı\", \"kolay\", \"uygun\" gibi ölçülemeyen kelime kaldıysa ölçülebilir hale getir ya da soru olarak sor.\n- Çözümü değil ihtiyacı yaz. Ekran ya da tablo adı geçiyorsa gerçekten gerekli mi bak.\n",
+  "access": "Verdiğin metni okur. Başka dosyaya bakmaz.",
+  "tryWith": "Bu isteği user story olarak yaz",
+  "by": "Tokenizer",
+  "added": "2026-12-17"
+}

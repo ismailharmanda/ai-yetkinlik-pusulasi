@@ -1,0 +1,17 @@
+{
+  "id": "log-temizle",
+  "kind": "skill",
+  "title": "Logu temizle, ilk hatayı bul",
+  "does": "Logu AI okumadan önce bilgisayarında maskeler, sonra zinciri başlatan ilk hatayı arar.",
+  "roles": [
+    "qa",
+    "devops",
+    "backend",
+    "mobile"
+  ],
+  "body": "---\nname: log-temizle\ndescription: Log dosyasını yerelde maskeler, sonra yalnızca temiz kopyada ilk hatayı bulur. Kullanıcı log dosyası gösterip \"neden patladı\", \"logu incele\" dediğinde kullan.\n---\n\n# Logu temizle, ilk hatayı bul\n\n## Kural\n\nHam log dosyasını açma, okuma, ekrana yazdırma. Önce maskele, yalnızca temiz kopyayı oku.\n\n## 1. Maskele\n\n`LOG` yerine dosyanın yolunu yaz:\n\n```bash\nperl -pe 's/[\\w.+-]+\\@[\\w-]+(\\.[\\w-]+)+/<EPOSTA>/g; s/\\bTR\\d{2}(\\s?\\d){22}\\b/<IBAN>/g; s/\\b\\d{11}\\b/<KIMLIK>/g; s/(Bearer\\s+)\\S+/$1<GIZLI>/gi; s/((?:password|sifre|token|secret|api[_-]?key)[\"\\x27]?\\s*[=:]\\s*)\\S+/$1<GIZLI>/gi' LOG > LOG.temiz\n```\n\nKullanıcıya sor: Bu logda isim, adres ya da müşteri numarası gibi başka bir bilgi geçer mi? Geçiyorsa ona uygun bir kural daha ekle.\n\n## 2. İlk hatayı bul\n\n1. `grep -nEi \"error|exception|fatal|panic\" LOG.temiz | head -40`\n2. En üstteki hatadan önceki 30 satırı oku. Son hata çoğu zaman sonuçtur, neden değil.\n3. Aynı istek ya da işlem numarasını geriye doğru izle.\n\n## 3. Yaz\n\n- İlk hata: satır numarası ve zamanı\n- Ardından gelen zincir, en fazla 5 adım\n- Olası neden ve onu doğrulayacak tek bir deney\n- Logdan anlaşılmayan şey\n\nLogda olmayan bir bilgiyi kesinmiş gibi yazma.\n",
+  "access": "Gösterdiğin logun maskeli bir kopyasını oluşturur ve yalnızca onu okur.",
+  "tryWith": "uygulama.log neden hata vermiş?",
+  "by": "Tokenizer",
+  "added": "2026-12-17"
+}

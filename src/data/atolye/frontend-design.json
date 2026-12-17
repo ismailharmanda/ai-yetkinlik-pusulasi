@@ -1,0 +1,16 @@
+{
+  "id": "frontend-design",
+  "kind": "plugin",
+  "title": "Arayüz tasarımı",
+  "does": "AI’ın birbirine benzeyen ekranlarına son: renk, yazı ve yerleşim için net bir yön seçtirir.",
+  "roles": [
+    "frontend",
+    "ux"
+  ],
+  "install": "/plugin install frontend-design@claude-plugins-official",
+  "access": "Yalnızca talimat içerir. Ek bir yere bağlanmaz.",
+  "tryWith": "Koyu temalı bir ayarlar paneli tasarla",
+  "by": "Anthropic",
+  "link": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design",
+  "added": "2026-12-17"
+}

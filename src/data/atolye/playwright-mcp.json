@@ -1,0 +1,16 @@
+{
+  "id": "playwright-mcp",
+  "kind": "mcp",
+  "title": "Playwright",
+  "does": "AI tarayıcıyı kendi açar: sayfaya girer, tıklar, formu doldurur, sonucu görür.",
+  "roles": [
+    "qa",
+    "frontend"
+  ],
+  "install": "claude mcp add playwright npx @playwright/mcp@latest",
+  "access": "Bilgisayarında tarayıcı açar ve açtığı sayfaları okur. Gerçek hesabınla giriş yaptırma.",
+  "tryWith": "Test ortamında giriş ekranını aç, yanlış şifreyle dene, ne olduğunu anlat",
+  "by": "Microsoft",
+  "link": "https://github.com/microsoft/playwright-mcp",
+  "added": "2026-12-17"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "commit-commands",
+  "kind": "plugin",
+  "title": "Commit komutları",
+  "does": "Değişikliğe bakıp commit mesajını yazar, gönderir, PR açar. Hepsi birer kısa komut.",
+  "roles": [
+    "backend",
+    "frontend",
+    "mobile",
+    "devops"
+  ],
+  "install": "/plugin install commit-commands@claude-plugins-official",
+  "access": "Git komutlarını çalıştırır: commit atar, gönderir, PR açar.",
+  "tryWith": "/commit-commands:commit",
+  "by": "Anthropic",
+  "link": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/commit-commands",
+  "added": "2026-12-17"
+}

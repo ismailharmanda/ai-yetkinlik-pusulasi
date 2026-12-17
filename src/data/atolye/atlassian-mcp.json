@@ -1,0 +1,18 @@
+{
+  "id": "atlassian-mcp",
+  "kind": "mcp",
+  "title": "Jira ve Confluence",
+  "does": "Kaydı ve sayfayı kopyalamadan konuşursun: AI Jira’dan okur, Confluence’ta arar.",
+  "roles": [
+    "pm",
+    "analyst",
+    "backend",
+    "qa"
+  ],
+  "install": "claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp",
+  "access": "Atlassian hesabınla görebildiğin her şeyi okur, kayıt açıp değiştirebilir. Yöneticinin izni gerekebilir.",
+  "tryWith": "Bana atanmış açık kayıtları öncelik sırasıyla özetle",
+  "by": "Atlassian",
+  "link": "https://github.com/atlassian/atlassian-mcp-server",
+  "added": "2026-12-17"
+}

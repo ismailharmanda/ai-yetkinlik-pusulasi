@@ -1,0 +1,18 @@
+{
+  "id": "security-guidance",
+  "kind": "plugin",
+  "title": "Güvenlik bekçisi",
+  "does": "AI kod yazarken araya girer: tehlikeli kalıbı ve koda gömülü anahtarı anında gösterir.",
+  "roles": [
+    "backend",
+    "frontend",
+    "devops",
+    "mobile"
+  ],
+  "install": "/plugin install security-guidance@claude-plugins-official",
+  "access": "Her değişiklikten sonra ve commit sırasında çalışır. İnceleme için farkı ayrıca modele gönderir, bu da kullanım harcar.",
+  "tryWith": "Kurulumdan sonra kendi çalışır",
+  "by": "Anthropic",
+  "link": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance",
+  "added": "2026-12-17"
+}

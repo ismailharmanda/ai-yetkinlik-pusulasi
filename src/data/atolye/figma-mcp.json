@@ -1,0 +1,17 @@
+{
+  "id": "figma-mcp",
+  "kind": "mcp",
+  "title": "Figma",
+  "does": "Tasarım dosyasındaki bileşeni, ölçüyü ve rengi okur; kod tasarıma bakarak yazılır.",
+  "roles": [
+    "ux",
+    "frontend",
+    "mobile"
+  ],
+  "install": "claude mcp add --transport http figma https://mcp.figma.com/mcp",
+  "access": "Figma hesabınla görebildiğin dosyaları okur, bazı araçları dosyaya yazabilir. İlk kullanımda giriş ister.",
+  "tryWith": "Şu Figma çerçevesini bizim bileşenlerle kodla",
+  "by": "Figma",
+  "link": "https://github.com/figma/mcp-server-guide",
+  "added": "2026-12-17"
+}

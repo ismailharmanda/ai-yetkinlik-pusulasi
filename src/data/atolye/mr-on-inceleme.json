@@ -1,0 +1,17 @@
+{
+  "id": "mr-on-inceleme",
+  "kind": "skill",
+  "title": "MR ön incelemesi",
+  "does": "MR açmadan önce değişikliğini okur; hatayı, eksik testi ve riski sıralar.",
+  "roles": [
+    "backend",
+    "frontend",
+    "mobile",
+    "devops"
+  ],
+  "body": "---\nname: mr-on-inceleme\ndescription: MR ya da PR açmadan önce yerel değişiklikleri inceler. Kullanıcı \"MR'ımı incele\", \"açmadan önce bak\", \"bu değişiklik hazır mı\" dediğinde kullan.\n---\n\n# MR ön incelemesi\n\nAmaç: İnceleyen kişiye gitmeden önce gerçek sorunları bulmak. Hiçbir dosyayı değiştirme.\n\n## Adımlar\n\n1. Hedef dalı öğren. Belli değilse sor.\n2. `git diff <hedef>...HEAD --stat` ile kapsamı, sonra dosya dosya farkı oku.\n3. Değişen her fonksiyonun çağrıldığı yerleri ara. Davranış değiştiyse çağıranlar da etkilenir.\n4. Şunlara bak:\n   - Yanlış sonuç üretecek ya da çökecek durum\n   - Boş değer, sınır değer ve hata yolu\n   - Yeni davranışı sınayan test var mı\n   - Yetki kontrolü, dışarıdan gelen veri, loga yazılan kişisel bilgi\n   - Geri alması zor iş: veri taşıma, silme, sözleşme değişikliği\n\n## Çıktı\n\nEn önemliden başlayarak en fazla 7 bulgu yaz. Her bulgu için:\n\n- `dosya:satır`\n- Hangi girdide ne bozulur, tek cümle\n- Önerilen düzeltme, tek cümle\n\nBiçim ve isim tercihi yazma. Bulgu yoksa \"Engel görmedim\" de ve neye bakmadığını söyle. Emin olmadığın yeri \"doğrulanmalı\" diye işaretle.\n",
+  "access": "Değişen dosyaları ve git geçmişini okur. Dosya değiştirmez.",
+  "tryWith": "MR açmadan önce değişikliğime bak",
+  "by": "Tokenizer",
+  "added": "2026-12-17"
+}
