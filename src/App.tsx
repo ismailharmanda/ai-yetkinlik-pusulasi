@@ -18,9 +18,12 @@ import { Glossary } from './pages/Glossary';
 import { Home } from './pages/Home';
 import { ModuleDetail } from './pages/ModuleDetail';
 import { MyRoute } from './pages/MyRoute';
-import { Prompts } from './pages/Prompts';
+import { PromptBuilder } from './pages/PromptBuilder';
 import { Settings } from './pages/Settings';
 import { Wizard } from './pages/Wizard';
+import { Workshop } from './pages/Workshop';
+import { WorkshopAdd } from './pages/WorkshopAdd';
+import { WorkshopDetail } from './pages/WorkshopDetail';
 
 function screen(loc: Location): ReactNode {
   const [a, b] = loc.segments;
@@ -39,8 +42,12 @@ function screen(loc: Location): ReactNode {
       return <ExpertDetail id={b} />;
     case 'mufredat':
       return <Catalog track={b} />;
-    case 'prompt':
-      return <Prompts />;
+    case 'atolye':
+      if (b === 'ekle') return <WorkshopAdd key={loc.query.toString()} kind={loc.query.get('tur') ?? undefined} edit={loc.query.get('duzenle') ?? undefined} />;
+      if (b === 'kur') return <PromptBuilder />;
+      return b ? <WorkshopDetail key={b} id={b} /> : <Workshop query={loc.query} />;
+    case 'prompt': // eski bağlantılar
+      return <Workshop query={new URLSearchParams({ tur: 'prompt' })} />;
     case 'sozluk':
       return <Glossary focus={b} />;
     case 'pusulam':

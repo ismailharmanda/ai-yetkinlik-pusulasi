@@ -1,4 +1,4 @@
-import { BookOpen, Languages, Layers, Mountain, PenLine, Search, Sprout, TreePine } from 'lucide-react';
+import { BookOpen, Hammer, Languages, Layers, Mountain, Search, Sprout, TreePine } from 'lucide-react';
 import { PageHead, type Tab } from '../components/PageHead';
 import { useEffect, useRef } from 'react';
 import { ModuleTile } from '../components/parts';
@@ -9,9 +9,9 @@ import { ROLE_ICON } from '../data/visuals';
 import { href } from '../lib/router';
 import { useAppState } from '../lib/store';
 
-export const libraryTabs = (on: 'modul' | 'prompt' | 'sozluk'): Tab[] => [
+export const libraryTabs = (on: 'modul' | 'atolye' | 'sozluk'): Tab[] => [
   { to: '/mufredat', label: 'Modüller', icon: BookOpen, on: on === 'modul' },
-  { to: '/prompt', label: 'Prompt’lar', icon: PenLine, on: on === 'prompt' },
+  { to: '/atolye', label: 'Atölye', icon: Hammer, on: on === 'atolye' },
   { to: '/sozluk', label: 'Sözlük', icon: Languages, on: on === 'sozluk' },
 ];
 

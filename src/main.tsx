@@ -11,6 +11,7 @@ import './styles/diagram.css';
 import './styles/ask.css';
 import './styles/me.css';
 import './styles/library.css';
+import './styles/workshop.css';
 import './styles/more.css';
 import './styles/flow.css';
 
