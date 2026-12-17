@@ -29,6 +29,7 @@
   --land-ask: light-dark(#8fd3f7, #17486a);
   --land-library: light-dark(#ffd65a, #5b4707);
   --land-me: light-dark(#ffb899, #6b3420);
+  --land-plugin: light-dark(#e2bdf0, #55306a);
   --place: var(--land-home);
   --display: 'Familjen', 'Figtree', system-ui, sans-serif;
   --body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
