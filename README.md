@@ -4,7 +4,7 @@
 
 Canlı: https://ismailharmanda.github.io/ai-yetkinlik-pusulasi/
 
-**Ekip A · adesso içi + AI Community · MVP**
+**Tokenizer · adesso içi + AI Community · MVP**
 
 > “Kime soracağımı bilmiyorum; AI’ı rolüme göre nereden öğreneceğim belli değil.”
 
