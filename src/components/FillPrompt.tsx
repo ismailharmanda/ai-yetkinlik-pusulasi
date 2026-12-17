@@ -1,6 +1,7 @@
 import { ShieldAlert } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { CopyButton } from './parts';
+import { TryIt } from './TryIt';
 
 /** TCKN, e-posta, IBAN, şifre/anahtar gibi dışarı çıkmaması gereken bilgilerin kaba kontrolü. */
 export const RISKY = /\b\d{11}\b|[\w.]+@[a-z0-9-]+\.[a-z]{2,}|\bTR\d{2}[0-9 ]{10,}|şifre|password|api[_ -]?key|token\s*[:=]/i;
@@ -33,6 +34,7 @@ export function FillPrompt({ text, kind = 'main', children }: { text: string; ki
         {children}
         {blanks.length > 0 && <span className="soft small">{filled === blanks.length ? 'Hepsi dolu' : `Sarı alanlara dokun, doldur: ${filled}/${blanks.length}`}</span>}
       </div>
+      <TryIt prompt={full} />
     </div>
   );
 }
