@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#1F3A5F"/>
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#F2E6CF" stroke-width="22"/>
-  <g fill="#F2E6CF"><rect x="248" y="78" width="16" height="44" rx="8"/><rect x="248" y="390" width="16" height="44" rx="8"/><rect x="78" y="248" width="44" height="16" rx="8"/><rect x="390" y="248" width="44" height="16" rx="8"/></g>
-  <polygon points="256,140 290,256 256,372 222,256" fill="#F2E6CF" opacity=".35"/>
-  <polygon points="330,182 280,280 182,330 232,232" fill="#E0A84E"/>
-  <polygon points="330,182 280,280 256,256" fill="#C98A2B"/>
-  <circle cx="256" cy="256" r="18" fill="#1F3A5F" stroke="#F2E6CF" stroke-width="8"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#ffd65a"/><path d="M0 372C120 310 210 356 300 336S440 300 512 326V512H0Z" fill="#7cc25a"/><path d="M0 438C130 392 260 452 512 404V512H0Z" fill="#14503a"/><circle cx="256" cy="240" r="156" fill="#fff"/><circle cx="256" cy="240" r="126" fill="none" stroke="#14503a" stroke-width="9" stroke-dasharray="9 56.97"/><g transform="rotate(38 256 240)"><path d="M256 124 290 240H222Z" fill="#ff6a2b"/><path d="M256 356 222 240H290Z" fill="#14503a"/></g><circle cx="256" cy="240" r="15" fill="#fff"/></svg>
