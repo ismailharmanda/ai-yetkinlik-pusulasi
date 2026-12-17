@@ -12,6 +12,7 @@ import './styles/ask.css';
 import './styles/me.css';
 import './styles/library.css';
 import './styles/more.css';
+import './styles/flow.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

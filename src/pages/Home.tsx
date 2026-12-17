@@ -1,5 +1,6 @@
 import { ArrowRight, MessagesSquare, Route, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Today } from '../components/Today';
 import { Face } from '../components/Face';
 import { Film } from '../components/Film';
 import { calm, Landscape } from '../components/Landscape';
@@ -14,6 +15,7 @@ export function Home() {
   const L = useLearning();
   const { profile, completed } = L.state;
   const next = L.route?.phases.flatMap((p) => p.items).find((i) => i.required && !completed.includes(i.module.id));
+  const back = !!profile && !profile.demo;
   const progress = L.route ? L.requiredDone / Math.max(1, L.requiredCount) : undefined;
 
   return (
@@ -22,7 +24,7 @@ export function Home() {
         <div className="poster-text">
           {profile ? (
             <>
-              <h1>{profile.name ? `${profile.name}, ` : ''}yola devam.</h1>
+              <h1>{profile.name ? `${profile.name}, ` : ''}{next ? 'yola devam.' : 'zirvedesin.'}</h1>
               <p>
                 {ROLE_BY_ID[profile.role].title} rotası: {L.requiredDone === 0 ? `${L.requiredCount} durak seni bekliyor.` : `${L.requiredCount} duraktan ${L.requiredDone} tanesi tamam.`}
               </p>
@@ -43,15 +45,43 @@ export function Home() {
         <Landscape progress={progress} />
       </section>
 
-      <section className="how">
-        <div className="wrap band">
-          <h2>Nasıl çalışır?</h2>
-          <Film />
-        </div>
-      </section>
+      {profile && <Today L={L} />}
+
+      {!back && (
+        <section className="how">
+          <div className="wrap band">
+            <h2>Nasıl çalışır?</h2>
+            <Film />
+          </div>
+        </section>
+      )}
 
       <AskBand />
 
+      {!back && <People />}
+      {back && (
+        <details className="how again">
+          <summary className="wrap">Nasıl çalışıyordu?</summary>
+          <div className="wrap band">
+            <Film />
+          </div>
+        </details>
+      )}
+
+      <footer className="foot-band">
+        <div className="wrap">
+          <span>
+            {ROLES.length} rol, {MODULES.length} modül, {QUIZ_COUNT} soru. Hepsi cihazında, internetsiz de açılır.
+          </span>
+          <span>Uzman kartları kurgusaldır. Ekip A, AI Community</span>
+        </div>
+      </footer>
+    </>
+  );
+}
+
+function People() {
+  return (
       <section className="wrap band people">
         <h2>Üç kişi, üç rota</h2>
         <div className="trio">
@@ -75,16 +105,6 @@ export function Home() {
           ))}
         </div>
       </section>
-
-      <footer className="foot-band">
-        <div className="wrap">
-          <span>
-            {ROLES.length} rol, {MODULES.length} modül, {QUIZ_COUNT} soru. Hepsi cihazında, internetsiz de açılır.
-          </span>
-          <span>Uzman kartları kurgusaldır. Ekip A, AI Community</span>
-        </div>
-      </footer>
-    </>
   );
 }
 
