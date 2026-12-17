@@ -41,6 +41,8 @@ export interface AppState {
   quizResults: Record<string, QuizResult>;
   notes: Record<string, string>;
   savedPrompts: SavedPrompt[];
+  /** Uygulama adımlarında işaretlenenler (modül id → adım sıraları) */
+  practice: Record<string, number[]>;
   /** Yetkinlik değerlendirmesi cevapları (soru id → 0–3) */
   assessment: { answers: Record<string, number>; at: string } | null;
   seenBadges: string[];
@@ -57,6 +59,7 @@ const EMPTY: AppState = {
   quizResults: {},
   notes: {},
   savedPrompts: [],
+  practice: {},
   assessment: null,
   seenBadges: [],
   theme: 'system',
@@ -152,6 +155,10 @@ export function saveNote(moduleId: string, text: string) {
   });
 }
 
+export function savePractice(moduleId: string, steps: number[]) {
+  setState((s) => ({ ...s, practice: { ...s.practice, [moduleId]: steps } }));
+}
+
 export function savePrompt(title: string, text: string) {
   const p: SavedPrompt = { id: `p-${Date.now().toString(36)}`, title: title.trim() || 'Adsız şablon', text, createdAt: new Date().toISOString() };
   setState((s) => ({ ...s, savedPrompts: [p, ...s.savedPrompts] }));
@@ -202,6 +209,7 @@ export function importState(json: string): boolean {
       quizResults: isRecord(parsed.quizResults) ? (parsed.quizResults as AppState['quizResults']) : {},
       notes: isRecord(parsed.notes) ? (parsed.notes as AppState['notes']) : {},
       savedPrompts: Array.isArray(parsed.savedPrompts) ? parsed.savedPrompts : [],
+      practice: isRecord(parsed.practice) ? (parsed.practice as AppState['practice']) : {},
       assessment: isRecord(parsed.assessment) ? (parsed.assessment as AppState['assessment']) : null,
       seenBadges: Array.isArray(parsed.seenBadges) ? parsed.seenBadges : [],
       theme: getState().theme,
