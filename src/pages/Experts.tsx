@@ -1,8 +1,9 @@
-import { CalendarClock, GraduationCap, MapPin, MessagesSquare, Search, Send, UserPlus, Users } from 'lucide-react';
+import { ArrowLeft, CalendarClock, GraduationCap, MapPin, MessagesSquare, Search, Send, ShieldAlert, UserPlus, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { ExpertWeb } from '../components/ExpertWeb';
 import { Face } from '../components/Face';
-import { PageHead, type Tab } from '../components/PageHead';
+import { RISKY } from '../components/FillPrompt';
+import { Contours, PageHead, type Tab } from '../components/PageHead';
 import { CopyButton, ModuleTile, Sheet } from '../components/parts';
 import { EXPERTS, EXPERT_BY_ID } from '../data/experts';
 import { MODULES } from '../data/modules';
@@ -158,12 +159,12 @@ function Everyone() {
 const LEVEL = ['', 'Bilgili', 'Deneyimli', 'Uzman'];
 
 /** Kişi kartı: yüz, güçlü konular (çubuk), ne zaman, tek eylem. */
-function Person({ expert: e, match, query }: { expert: Expert; match?: ExpertMatch; query?: string }) {
+function Person({ expert: e, match, query, bare }: { expert: Expert; match?: ExpertMatch; query?: string; bare?: boolean }) {
   const [draft, setDraft] = useState(false);
   const skills = [...e.skills].sort((a, b) => Number(match?.matchedTags.includes(b.tag)) - Number(match?.matchedTags.includes(a.tag)) || b.level - a.level).slice(0, 4);
   return (
     <article className="person">
-      <header>
+      {!bare && <header>
         <Face id={e.id} size={120} />
         <div>
           <h2>
@@ -171,7 +172,7 @@ function Person({ expert: e, match, query }: { expert: Expert; match?: ExpertMat
           </h2>
           <p>{e.title}</p>
         </div>
-      </header>
+      </header>}
       <ul className="skill">
         {skills.map((s) => (
           <li key={s.tag} className={match?.matchedTags.includes(s.tag) ? 'hit' : ''}>
@@ -206,17 +207,50 @@ function Person({ expert: e, match, query }: { expert: Expert; match?: ExpertMat
   );
 }
 
+/** İki kısa soru, bağlamı olan bir mesaj: karşı tarafın "ne denedin?" diye sormasına gerek kalmaz. */
 function Draft({ expert: e, match, query, onClose }: { expert: Expert; match?: ExpertMatch; query?: string; onClose: () => void }) {
   const topic = TAG_BY_ID[match?.matchedTags[0] ?? e.skills[0].tag]?.label;
-  const [text, setText] = useState(
-    [`Merhaba ${e.name.split(' ')[0]},`, '', query ? `Sorum: ${query}` : `${topic} konusunda fikrini almak istiyorum.`, 'Denediğim: ', 'Takıldığım yer: ', '', `${e.availability} uygun olursan 15 dakika konuşabilir miyiz?`].join('\n'),
-  );
+  const [q, setQ] = useState(query ?? '');
+  const [tried, setTried] = useState('');
+  const [stuck, setStuck] = useState('');
+  const lines = [
+    `Merhaba ${e.name.split(' ')[0]},`,
+    q.trim() || `${topic} konusunda fikrini almak istiyorum.`,
+    tried.trim() && `Şunu denedim: ${tried.trim()}`,
+    stuck.trim() && `Takıldığım yer: ${stuck.trim()}`,
+    `15 dakika konuşabilir miyiz? Sana uyan zaman: ${e.availability}.`,
+  ].filter(Boolean) as string[];
   return (
-    <Sheet title="Mesajın hazır" onClose={onClose}>
+    <Sheet title={`${e.name.split(' ')[0]} için mesaj`} onClose={onClose}>
       <div className="stack">
-        <textarea id="taslak" rows={9} value={text} onChange={(ev) => setText(ev.target.value)} aria-label="Mesaj taslağı" />
-        <p className="soft small">Müşteri adı ve kişisel veri yazma.</p>
-        <CopyButton text={text} label="Kopyala, Teams’e yapıştır" kind="main big" />
+        <label className="field">
+          Sorun
+          <input id="msg-q" value={q} onChange={(ev) => setQ(ev.target.value)} placeholder={topic} />
+        </label>
+        <div className="two">
+          <label className="field">
+            Ne denedin?
+            <input id="msg-denedim" value={tried} onChange={(ev) => setTried(ev.target.value)} placeholder="Dokümandaki örneği" />
+          </label>
+          <label className="field">
+            Nerede takıldın?
+            <input id="msg-takildim" value={stuck} onChange={(ev) => setStuck(ev.target.value)} placeholder="Cevap yarım geliyor" />
+          </label>
+        </div>
+        <div className="msg" aria-live="polite">
+          <Face id={e.id} size={44} />
+          <div>
+            {lines.map((l) => (
+              <p key={l.slice(0, 14)}>{l}</p>
+            ))}
+          </div>
+        </div>
+        {RISKY.test(lines.slice(1, -1).join(' ')) && (
+          <p className="risk">
+            <ShieldAlert size={22} aria-hidden /> Kişisel veri ya da gizli bilgi var gibi. Maskele.
+          </p>
+        )}
+        <CopyButton text={lines.join('\n\n')} label="Kopyala, Teams’e yapıştır" kind="main big" />
       </div>
     </Sheet>
   );
@@ -232,10 +266,24 @@ export function ExpertDetail({ id }: { id?: string }) {
     .slice(0, 6);
   return (
     <>
-      <PageHead title={e.name} text={`${e.title}, ${e.unit}`} tabs={askTabs('find')} />
+      <header className="head who">
+        <Contours />
+        <div className="wrap">
+          <Face id={e.id} size={184} />
+          <div>
+            <h1>{e.name}</h1>
+            <p>
+              {e.title}, {e.unit}
+            </p>
+          </div>
+          <button type="button" className="b ghost" onClick={() => (history.length > 1 ? history.back() : navigate(href('/uzmanlar')))}>
+            <ArrowLeft size={18} aria-hidden /> Geri
+          </button>
+        </div>
+      </header>
       <div className="wrap band">
         <div className="found even">
-          <Person expert={e} />
+          <Person expert={e} bare />
           <div className="stack">
             <h2>Bana sor</h2>
             <ul className="bubbles">
