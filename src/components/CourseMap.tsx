@@ -55,8 +55,8 @@ export function CourseMap({ route, completed, preview = false }: { route: Learni
 
   const stops = route.weeks.flatMap((wk) => wk.items.map((item, i) => ({ item, week: i === 0 ? wk.week : 0 })));
   const nextId = stops.find((s) => !completed.includes(s.item.module.id))?.item.module.id;
-  const doneCount = stops.filter((s) => completed.includes(s.item.module.id)).length;
-  const all = doneCount === stops.length;
+  const nextAt = stops.findIndex((s) => s.item.module.id === nextId);
+  const all = nextAt < 0;
 
   if (!w) return <div ref={box} className={`course ${preview ? 'preview' : ''}`} style={{ minHeight: 300 }} />;
 
@@ -87,7 +87,7 @@ export function CourseMap({ route, completed, preview = false }: { route: Learni
             );
           })}
         <path d={d} fill="none" stroke="var(--s-trail)" strokeWidth={preview ? 12 : 22} strokeLinecap="round" />
-        <path key={shape} className="course-line" d={d} pathLength={1} fill="none" stroke="#ff6a2b" strokeWidth={preview ? 5 : 8} strokeLinecap="round" strokeDasharray="1" style={{ strokeDashoffset: preview ? 0 : 1 - (all ? 1 : reach(doneCount, stops.length)) }} />
+        <path key={shape} className="course-line" d={d} pathLength={1} fill="none" stroke="#ff6a2b" strokeWidth={preview ? 5 : 8} strokeLinecap="round" strokeDasharray="1" style={{ strokeDashoffset: preview ? 0 : 1 - (all ? 1 : reach(nextAt, stops.length)) }} />
       </svg>
       <ol>
         {stops.map(({ item, week }, i) => {
