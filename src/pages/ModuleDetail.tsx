@@ -310,7 +310,7 @@ function Quiz({ module: m, onDone }: { module: Module; onDone: () => void }) {
 
   return (
     <div className="column quiz2">
-      <p className="dots" aria-label={`Soru ${i + 1} / ${qs.length}`}>
+      <p className="dots" role="img" aria-label={`Soru ${i + 1} / ${qs.length}`}>
         {qs.map((x, n) => (
           <i key={x.q} className={picks[n] === undefined ? (n === i ? 'now' : '') : picks[n] === x.answer ? 'ok' : 'no'} />
         ))}
