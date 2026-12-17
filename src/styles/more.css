@@ -15,8 +15,8 @@
   .weeks2 small { align-self: start; }
   .weeks2 li:not(:last-child) > *::before { left: 108px; right: 4px; top: 50px; height: 0; border-left: 0; border-top: 5px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
 }
-.rules { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
-.rules li { display: flex; flex-direction: column; gap: 18px; padding: 22px; border-radius: 24px; background: var(--land-ask); font: 700 1.2rem/1.25 var(--display); }
+.rules { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.rules li { display: flex; flex-direction: column; gap: 18px; padding: clamp(16px, 2vw, 22px); border-radius: 24px; background: var(--land-ask); font: 700 1.2rem/1.25 var(--display); }
 
 .mentor { display: grid; gap: 32px; }
 @media (min-width: 900px) { .mentor { grid-template-columns: 1.3fr 1fr; gap: 56px; } }
@@ -39,7 +39,7 @@
 .past-requests li > span { flex: 1; }
 .past-requests small { display: block; color: var(--soft); }
 
-.settings { display: grid; gap: 14px; max-width: 900px; margin-inline: 0; }
+.settings { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 .settings section { display: flex; flex-direction: column; gap: 16px; padding: 22px 24px; border-radius: 24px; background: var(--sunken); }
 .settings h2 { font-size: 1.3rem; }
 .settings .b { background: var(--surface); }

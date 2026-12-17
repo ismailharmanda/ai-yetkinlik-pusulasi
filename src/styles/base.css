@@ -116,4 +116,4 @@ a.tag:hover, button.tag:hover { background: color-mix(in srgb, var(--sunken), va
 .prompt-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 500 1rem/1.6 var(--body); }
 .prompt-text mark { padding: 1px 7px; border-radius: 7px; background: var(--land-home); color: inherit; font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .sheet:focus { outline: none; }
-@media (max-width: 480px) { .head .tabs { gap: 5px; } .head .tabs a { padding-inline: 11px; gap: 6px; font-size: 0.94rem; } }
+@media (max-width: 480px) { .head .tabs { gap: 5px; } .head .tabs a { padding-inline: 11px; font-size: 0.94rem; } .head .tabs svg { display: none; } }

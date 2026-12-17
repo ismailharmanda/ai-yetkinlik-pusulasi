@@ -107,7 +107,7 @@ export function MentorForm() {
 
   return (
     <>
-      <PageHead title="Mentor iste" text="Konunu yaz, adaylar yanda belirsin." tabs={askTabs('mentor')} />
+      <PageHead title="Mentor iste" text="Konunu yaz, adaylar belirsin." tabs={askTabs('mentor')} />
       <div className="wrap band mentor">
         {made ? (
           <div className="stack">

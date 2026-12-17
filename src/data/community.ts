@@ -60,7 +60,7 @@ export const STUDY_GROUP = {
     { week: 2, title: 'Prompt atölyesi', goal: 'Herkes kendi işinden bir prompt’u gruba getirip birlikte iyileştirir.', prep: 'Prompt Engineering 101 egzersizini yap.', moduleIds: ['core-02-prompt-101'] },
     { week: 3, title: 'Sorumlu AI: gerçek vakalar', goal: 'Müşteri projelerinde karşılaşılan veri gizliliği sorularını tartışmak.', prep: 'Kendi işinin veri haritasını çıkar.', moduleIds: ['core-03-sorumlu-ai'] },
     { week: 4, title: 'Rolüme özel kullanım', goal: 'Rol grupları kendi rotalarından bir modülü diğerlerine anlatır.', prep: 'Rotandaki ilk rol modülünü bitir.', moduleIds: [] },
-    { week: 5, title: 'Ürüne AI eklemek: RAG ve agent’lara bakış', goal: 'Teknik olan ve olmayan herkes için AI özelliklerinin nasıl kurulduğunu görmek.', prep: 'Rotandaki bir L2 modülüne göz at.', moduleIds: [] },
+    { week: 5, title: 'Ürüne AI eklemek: RAG ve agent’lara bakış', goal: 'Teknik olan ve olmayan herkes için AI özelliklerinin nasıl kurulduğunu görmek.', prep: 'Rotandan orta seviye bir modüle göz at.', moduleIds: [] },
     { week: 6, title: 'Kapanış: öğrendiklerimizi paylaşıyoruz', goal: 'Her katılımcı bir şablon, bir kazanım ve bir sonraki adımını paylaşır.', prep: '“Bir haftalık AI günlüğü” egzersizini tamamla.', moduleIds: ['core-04-gunluk-is-akisi'] },
   ] as StudySession[],
 };
