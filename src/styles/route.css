@@ -60,6 +60,7 @@
 @media (max-width: 480px) { .picks.three { gap: 8px; } .picks.three .pick { align-items: center; text-align: center; padding: 18px 4px; gap: 8px; } .picks.three .pick strong { font-size: 1rem; } .picks.three .pick i { right: 6px; top: 6px; width: 20px; height: 20px; } }
 
 .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+@media (min-width: 700px) { .tiles:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; } }
 .tile { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 20px; background: var(--sunken); text-decoration: none; transition: transform 0.2s var(--ease), background 0.2s; }
 .tile:hover { transform: translateY(-3px); background: color-mix(in srgb, var(--sunken), var(--ink) 6%); }
 .tile b { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 17px; background: var(--land-ask); }

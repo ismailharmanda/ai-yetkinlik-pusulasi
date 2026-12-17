@@ -32,6 +32,7 @@
 
 .assess { display: flex; flex-direction: column; gap: 34px; min-height: 100dvh; max-width: 900px; margin-inline: auto; padding: clamp(20px, 4vw, 52px) clamp(16px, 4vw, 48px); }
 @media (max-width: 899px) { .assess { min-height: calc(100dvh - 90px); } }
+@media (min-width: 900px) { .assess .wizard-body { justify-content: center; } }
 .assess h1 { font-size: clamp(1.5rem, 3.2vw, 2.3rem); line-height: 1.18; }
 .assess-options { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .assess .pick { justify-content: center; min-height: 96px; font-size: 1.06rem; font-weight: 550; line-height: 1.4; }
