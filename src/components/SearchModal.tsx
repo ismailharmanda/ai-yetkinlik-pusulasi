@@ -113,7 +113,7 @@ export function SearchModal({ onClose }: { onClose: () => void }) {
         <ul>
           {list.map((h, i) => (
             <li key={h.to}>
-              <button type="button" className={i === at ? 'on' : ''} onMouseEnter={() => setAt(i)} onClick={() => go(i)}>
+              <button type="button" className={i === at ? 'on' : ''} onMouseMove={() => setAt(i)} onClick={() => go(i)}>
                 <b style={{ background: h.color }}>{h.mark}</b>
                 <span>
                   <strong>{h.title}</strong>
@@ -124,7 +124,7 @@ export function SearchModal({ onClose }: { onClose: () => void }) {
           ))}
           {asking && (
             <li>
-              <button type="button" className={at === list.length ? 'on' : ''} onMouseEnter={() => setAt(list.length)} onClick={() => go(list.length)}>
+              <button type="button" className={at === list.length ? 'on' : ''} onMouseMove={() => setAt(list.length)} onClick={() => go(list.length)}>
                 <b style={{ background: 'var(--land-ask)' }}>
                   <MessagesSquare size={20} aria-hidden />
                 </b>
