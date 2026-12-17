@@ -3,6 +3,7 @@ import { STUDY_GROUP } from '../src/data/community';
 import { DEMO_PERSONAS } from '../src/data/demo';
 import { EXPERTS, EXPERT_BY_ID } from '../src/data/experts';
 import { MODULES, MODULE_BY_ID } from '../src/data/modules';
+import { MODULE_VISUALS } from '../src/data/moduleVisuals';
 import { ROLES } from '../src/data/roles';
 import { TAGS, TAG_BY_ID } from '../src/data/tags';
 
@@ -43,6 +44,11 @@ describe('İçerik bütünlüğü', () => {
   it('her etiket en az bir uzmanda var', () => {
     const missing = TAGS.filter((t) => !EXPERTS.some((e) => e.skills.some((s) => s.tag === t.id))).map((t) => t.id);
     expect(missing).toEqual([]);
+  });
+
+  it('her modülün kendine özel dört adımlık şeması var', () => {
+    for (const m of MODULES) expect(MODULE_VISUALS[m.id]?.[1], m.id).toHaveLength(4);
+    for (const id of Object.keys(MODULE_VISUALS)) expect(MODULE_BY_ID[id], id).toBeDefined();
   });
 
   it('demo ve topluluk referansları geçerli', () => {

@@ -4,6 +4,7 @@ import {
   Mic, MonitorSmartphone, PenLine, PenTool, Plug, Repeat, Rocket, Scale, Scissors, Search, Server, ShieldAlert, ShieldCheck, Smartphone,
   SquareKanban, Table, Target, TestTubeDiagonal, TriangleAlert, Type, UserCheck, Users, Wallet, Workflow, Wrench, type LucideIcon,
 } from 'lucide-react';
+import { MODULE_VISUALS } from './moduleVisuals';
 import type { Module, RoleId, TagId } from './types';
 
 // Her konunun tek bakışta anlaşılan şeması: 3–4 adım, gerekiyorsa döngü.
@@ -54,7 +55,11 @@ export const VISUALS: Record<TagId, Visual> = {
 
 const FALLBACK: Visual = VISUALS['llm-basics'];
 
-export const visualOf = (m: Module): Visual => VISUALS[m.tags[0]] ?? FALLBACK;
+/** Önce modüle özel şema, yoksa konunun genel şeması. */
+export function visualOf(m: Module): Visual {
+  const own = MODULE_VISUALS[m.id];
+  return own ? { icon: own[0], steps: own[1], loop: own[2] === 'loop' } : (VISUALS[m.tags[0]] ?? FALLBACK);
+}
 
 /** "AI ve LLM temelleri: ne yapar, ne yapamaz?" → "AI ve LLM temelleri" */
 export const shortTitle = (m: Module) => m.title.split(/[:;]/)[0].trim();
