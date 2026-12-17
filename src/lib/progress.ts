@@ -53,7 +53,7 @@ export const BADGES: BadgeDef[] = [
   { id: 'kasif', title: 'Kaşif', description: 'Başka bir rolün modülünü bitir.', icon: 'sparkle' },
   { id: 'dogru-kisi', title: 'Doğru kişiye sor', description: '“Kime sorayım?” ile 3 farklı soru ara.', icon: 'users' },
   { id: 'not-defteri', title: 'Not defteri', description: '3 modülde kendine not al.', icon: 'book' },
-  { id: 'sablon-ustasi', title: 'Şablon ustası', description: 'Prompt oluşturucuda bir şablon kaydet.', icon: 'bulb' },
+  { id: 'sablon-ustasi', title: 'Şablon ustası', description: 'Prompt kur ekranında bir prompt sakla.', icon: 'bulb' },
   { id: 'mentor', title: 'Mentor arayışı', description: 'Mentor eşleştirme talebi oluştur.', icon: 'chat' },
 ];
 

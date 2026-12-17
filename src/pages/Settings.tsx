@@ -18,6 +18,7 @@ const SHOW = [
   ['Elif, Rotası', 'Parkuru ve haftaları göster.'],
   ['Bir durağa gir', 'Şema, deney, test. Bayrak dikilsin.'],
   ['Burak, Kime sorsun?', 'Sorudan kişiye giden bağı göster.'],
+  ['Atölye', 'Kötü haber e-postasını doldur, kopyala. Bir skill aç.'],
   ['Pusulam', 'Değerlendirmeyi yap, ibre dönsün.'],
   ['İnterneti kapat', 'Sayfayı yenile. Hâlâ çalışıyor.'],
 ];
