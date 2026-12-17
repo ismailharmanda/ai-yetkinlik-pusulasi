@@ -106,7 +106,7 @@ export function Workshop({ query }: { query: URLSearchParams }) {
             />
           </label>
         </div>
-        <h2 className={q.trim() ? '' : 'sr'} role="status">
+        <h2 className={q.trim() ? '' : 'sr'} aria-live="polite">
           {q.trim() ? `${list.length} sonuç` : `${own ? 'Benimkiler' : K ? K.name : 'Hepsi'}, ${list.length} öğe`}
         </h2>
         {stale && <p className="soft small">Sunucuya ulaşılamadı. Son bilinen liste gösteriliyor.</p>}
