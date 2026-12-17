@@ -2,7 +2,7 @@
   "id": "erisilebilirlik-denetcisi",
   "kind": "agent",
   "title": "Erişilebilirlik denetçisi",
-  "does": "Arayüz kodunu klavye, ekran okuyucu ve kontrast açısından tarar, en çok can yakanı başa yazar.",
+  "does": "Arayüzü klavye, ekran okuyucu ve kontrast için tarar, en çok can yakanı başa yazar.",
   "roles": [
     "frontend",
     "ux",

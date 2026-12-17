@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ROLES } from '../src/data/roles';
-import { allItems, browse, FILES } from '../src/lib/workshop';
+import { MODULES } from '../src/data/modules';
+import { PROMPT_DOES } from '../src/data/promptDoes';
+import { allItems, browse, FILES, related, sample } from '../src/lib/workshop';
 import { filePath, hasSecret, KIND_IDS, problems, slug, type WorkshopItem } from '../src/lib/workshopItem';
 
 const roleIds = new Set<string>(ROLES.map((r) => r.id));
@@ -22,6 +24,28 @@ describe('atölye dosyaları', () => {
 
   it('her türden örnek var', () => {
     for (const k of KIND_IDS) expect(browse(ALL, { kind: k }).length).toBeGreaterThan(2);
+  });
+});
+
+describe('kart metinleri', () => {
+  it('her hazır prompt’un ne işe yaradığı yazılı, karta sığıyor', () => {
+    expect(Object.keys(PROMPT_DOES).sort()).toEqual(MODULES.map((m) => m.id).sort());
+    for (const m of MODULES) expect(PROMPT_DOES[m.id], m.id).toHaveLength(m.prompts.length);
+    for (const i of ALL) expect(i.does.length, i.id).toBeLessThanOrEqual(86);
+  });
+
+  it('örnek, prompt’ta asıl görevle; agent’ta dosya adı olmadan başlar', () => {
+    expect(sample(ALL.find((i) => i.id === 'frontend-03-streaming-chat-ui-1')!)).toMatch(/^\[endpoint\] adresine/);
+    expect(sample(ALL.find((i) => i.id === 'erisilebilirlik-denetcisi')!)).toBe('Ödeme ekranına bak');
+  });
+
+  it('öneriler dört tane, kendisi yok, önce aynı tür', () => {
+    for (const i of ALL) {
+      const list = related(ALL, i);
+      expect(list, i.id).toHaveLength(4);
+      expect(list.some((x) => x.id === i.id)).toBe(false);
+      expect(list[0].kind).toBe(i.kind);
+    }
   });
 });
 

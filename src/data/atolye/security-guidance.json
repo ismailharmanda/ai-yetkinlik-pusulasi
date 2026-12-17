@@ -2,7 +2,7 @@
   "id": "security-guidance",
   "kind": "plugin",
   "title": "Güvenlik bekçisi",
-  "does": "AI kod yazarken araya girer: tehlikeli kalıbı ve koda gömülü anahtarı anında gösterir.",
+  "does": "AI kod yazarken araya girer, tehlikeli kalıbı ve koda gömülü anahtarı gösterir.",
   "roles": [
     "backend",
     "frontend",

@@ -1,5 +1,6 @@
 import { Blocks, Bot, GraduationCap, MessageSquareText, Plug, type LucideIcon } from 'lucide-react';
 import { MODULES } from '../data/modules';
+import { PROMPT_DOES } from '../data/promptDoes';
 import type { Module, RoleId } from '../data/types';
 import { shortTitle } from '../data/visuals';
 import { contentTokens } from './text';
@@ -44,7 +45,7 @@ const FROM_MODULES: Shown[] = MODULES.flatMap((m) =>
     id: `${m.id}-${i + 1}`,
     kind: 'prompt' as const,
     title: p.title,
-    does: `${shortTitle(m)} dersinden.`,
+    does: PROMPT_DOES[m.id]?.[i] ?? `${shortTitle(m)} dersinden.`,
     roles: m.track === 'core' ? [] : [m.track as RoleId],
     body: p.prompt,
     by: 'Tokenizer',
@@ -98,6 +99,21 @@ export function browse(all: Shown[], { kind, role, q = '', prefer }: Filter): Sh
   const own = list.filter((i) => i.mine || i.pending);
   const rest = list.filter((i) => !i.mine && !i.pending);
   return [...own, ...(kind ? rest : mix(rest))];
+}
+
+/** Kartta görünen örnek: prompt'un asıl görevi ya da AI'a söylenecek cümle */
+export function sample(i: WorkshopItem): string {
+  if (i.kind === 'prompt') return i.body?.split(/Görev(?: 1)?:\s*/)[1] ?? i.body ?? '';
+  const say = (i.tryWith || i.install || '').replace(`${i.id} ile `, '');
+  return say.charAt(0).toLocaleUpperCase('tr') + say.slice(1);
+}
+
+/** Detayın altındaki öneriler: önce aynı türden, sonra aynı role yarayan diğer türlerden */
+export function related(all: Shown[], i: Shown, max = 4): Shown[] {
+  const rest = browse(all, { prefer: i.roles[0] }).filter((x) => x.id !== i.id && !x.mine && !x.pending);
+  const same = rest.filter((x) => x.kind === i.kind);
+  const other = rest.filter((x) => x.kind !== i.kind && (!i.roles.length || x.roles.some((r) => i.roles.includes(r))));
+  return [...same, ...other].slice(0, max);
 }
 
 /** Ekleyen kişinin dosyayla birlikte ekibe göndereceği mesaj */

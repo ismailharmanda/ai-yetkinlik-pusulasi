@@ -2,7 +2,7 @@
   "id": "eski-kod-rehberi",
   "kind": "agent",
   "title": "Eski kod rehberi",
-  "does": "Kimsenin dokunmak istemediği kodu okur, ne yaptığını iş diliyle anlatır. Hiçbir şeyi değiştirmez.",
+  "does": "Kimsenin dokunmak istemediği kodu iş diliyle anlatır. Hiçbir şeyi değiştirmez.",
   "roles": [
     "backend",
     "mobile",

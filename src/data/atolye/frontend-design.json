@@ -2,7 +2,7 @@
   "id": "frontend-design",
   "kind": "plugin",
   "title": "Arayüz tasarımı",
-  "does": "AI’ın birbirine benzeyen ekranlarına son: renk, yazı ve yerleşim için net bir yön seçtirir.",
+  "does": "Birbirine benzeyen AI ekranlarına son: renk, yazı ve yerleşimde net bir yön seçtirir.",
   "roles": [
     "frontend",
     "ux"
