@@ -80,7 +80,9 @@ function FrontHair({ style, hair }: Look) {
   }
 }
 
-export function Face({ id, size = 64, title }: { id: string; size?: number; title?: string }) {
+/** name: gerçek dizinden gelen kişilerde çizim yerine baş harfler gösterilir. */
+export function Face({ id, name, size = 64, title }: { id: string; name?: string; size?: number; title?: string }) {
+  if (!LOOKS[id] && name) return <Initials id={id} name={name} size={size} />;
   const k = LOOKS[id] ?? FALLBACK;
   return (
     <svg className="face" width={size} height={size} viewBox="0 0 100 100" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
@@ -111,6 +113,20 @@ export function Face({ id, size = 64, title }: { id: string; size?: number; titl
         <FrontHair {...k} />
         {k.style === 'ortu' && <path d="M30 60C38 80 62 80 70 60L75 92H25Z" fill={k.hair} />}
       </g>
+    </svg>
+  );
+}
+
+function Initials({ id, name, size }: { id: string; name: string; size: number }) {
+  const words = name.trim().split(/\s+/);
+  const letters = [words[0], words.length > 1 ? words[words.length - 1] : ''].map((w) => w.charAt(0).toLocaleUpperCase('tr')).join('');
+  const bg = ['#ffd65a', '#a9dc7c', '#8fd3f7', '#ffb899'][[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % 4];
+  return (
+    <svg className="face" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="50" fill={bg} />
+      <text x="50" y="64" textAnchor="middle" fontSize="40" fontWeight="700" fontFamily="var(--display)" fill="#10231b">
+        {letters}
+      </text>
     </svg>
   );
 }

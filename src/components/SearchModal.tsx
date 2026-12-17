@@ -66,7 +66,7 @@ function search(q: string, experts: Expert[], items: Shown[]): Hit[] {
   const byTopic = tags.length ? rankExpertsByTags(experts, tags, { limit: 3 }).filter((m) => !m.relatedOnly).map((m) => m.expert) : [];
   for (const e of experts) {
     const s = byTopic.includes(e) ? need : match(e.name) && match(e.name) + 1;
-    add(s, { title: e.name, sub: e.title, to: `/uzman/${e.id}`, color: 'transparent', mark: <Face id={e.id} size={44} /> });
+    add(s, { title: e.name, sub: e.title, to: `/uzman/${e.id}`, color: 'transparent', mark: <Face id={e.id} name={e.name} size={44} /> });
   }
   return hits.sort((a, b) => b.score - a.score).slice(0, 9);
 }

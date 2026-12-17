@@ -58,7 +58,7 @@ export function ExpertWeb({ result, selected, onSelect }: { result: FindResult; 
           ))}
           {people.map((m, i) => (
             <button type="button" key={m.expert.id} className="web-p" aria-pressed={m.expert.id === selected} style={{ left: pX, width: w - pX, top: y(i, people.length), animationDelay: `${0.6 + i * 0.1}s` }} onClick={() => onSelect(m.expert.id)}>
-              <Face id={m.expert.id} size={wide ? 66 : 56} />
+              <Face id={m.expert.id} name={m.expert.name} size={wide ? 66 : 56} />
               <span>
                 <strong>{m.expert.name}</strong>
                 {m.relatedOnly && <small>Yakın konu</small>}
