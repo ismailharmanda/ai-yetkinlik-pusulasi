@@ -161,7 +161,7 @@ function Peak({ at: [x, y, s] }: { at: [number, number, number] }) {
   );
 }
 
-function Tree({ x, y, s, dark }: { x: number; y: number; s: number; dark: boolean }) {
+export function Tree({ x, y, s, dark }: { x: number; y: number; s: number; dark: boolean }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       <ellipse cx="4" cy="1" rx="19" ry="4.500" fill="#000" opacity=".14" />
