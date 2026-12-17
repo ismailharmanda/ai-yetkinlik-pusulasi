@@ -1,5 +1,5 @@
 /* Ders oynatıcı: ekran başına tek fikir */
-.player { display: flex; flex-direction: column; min-height: 100dvh; }
+.player { display: flex; flex-direction: column; min-height: 100dvh; overflow-x: clip; }
 .player-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 12px clamp(12px, 3vw, 32px); background: var(--bg); }
 .player-bar ol { flex: 1; display: flex; gap: 5px; }
 .player-bar li { flex: 1; }
