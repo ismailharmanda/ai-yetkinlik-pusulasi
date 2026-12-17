@@ -106,7 +106,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- Layout ---------- */
 .app { min-height: 100vh; display: flex; flex-direction: column; }
-.main { flex: 1; outline: none; }
 .page { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; display: flex; flex-direction: column; gap: 28px; }
 .page.narrow { max-width: 760px; }
 .page > h1 + .lead { margin-top: -18px; }

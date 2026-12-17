@@ -1,14 +1,39 @@
-import { useState } from 'react';
-import { Icon } from '../components/Icon';
-import { EXPERIENCE_OPTIONS, GOALS, ROLES, WEEKLY_HOURS_OPTIONS } from '../data/roles';
+import { ArrowLeft, ArrowRight, Briefcase, Check, Coffee, Footprints, Gauge, Mountain, Rocket, ShieldCheck, Sprout, TestTubeDiagonal, Timer, TreePine, type LucideIcon } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { CourseMap } from '../components/CourseMap';
+import { MODULES } from '../data/modules';
+import { ROLES } from '../data/roles';
 import type { GoalId, Level, RoleId } from '../data/types';
+import { ROLE_ICON } from '../data/visuals';
+import { scoreAssessment } from '../data/competency';
+import { buildRoute, formatMinutes } from '../lib/route';
 import { href, navigate } from '../lib/router';
 import { saveProfile, useAppState } from '../lib/store';
 
-const STEPS = ['Rol', 'Tecrübe', 'Hedef', 'Süre'];
+// Dört ekran, ekran başına tek soru. Sağdaki harita her cevapla yeniden çizilir:
+// kullanıcı "bu soru neden soruluyor?" sorusunun cevabını görür.
+
+const EXPERIENCE: [Level, LucideIcon, string, string][] = [
+  [1, Sprout, 'Yeni başlıyorum', 'Hiç ya da çok az kullandım'],
+  [2, TreePine, 'Ara sıra', 'Denedim, düzenli değil'],
+  [3, Mountain, 'Her gün', 'Derinleşmek istiyorum'],
+];
+const GOALS: [GoalId, LucideIcon, string][] = [
+  ['productivity', Gauge, 'İşimde hızlanmak'],
+  ['build-ai-features', Rocket, 'Ürüne AI eklemek'],
+  ['quality', TestTubeDiagonal, 'Kaliteyi artırmak'],
+  ['lead-ai-projects', Briefcase, 'AI projesi yönetmek'],
+  ['responsible-ai', ShieldCheck, 'Güvenli kullanmak'],
+];
+const HOURS: [number, LucideIcon, string, string][] = [
+  [2, Coffee, '1–2 saat', 'Kahve molası'],
+  [4, Footprints, '3–5 saat', 'Düzenli yürüyüş'],
+  [8, Timer, '5+ saat', 'Tempolu koşu'],
+];
+const ASKS = ['Rolün ne?', 'AI’ı ne kadar kullanıyorsun?', 'Ne istiyorsun?', 'Haftada ne kadar vaktin var?'];
 
 export function Wizard() {
-  const { profile } = useAppState();
+  const { profile, assessment } = useAppState();
   const [step, setStep] = useState(0);
   const [role, setRole] = useState<RoleId | null>(profile?.role ?? null);
   const [experience, setExperience] = useState<Level | null>(profile?.experience ?? null);
@@ -16,120 +41,111 @@ export function Wizard() {
   const [weeklyHours, setWeeklyHours] = useState<number>(profile?.weeklyHours ?? 4);
   const [name, setName] = useState(profile?.name ?? '');
 
-  const canNext = [role !== null, experience !== null, goals.length > 0, weeklyHours > 0][step];
+  const draft = useMemo(
+    () =>
+      role && buildRoute({ role, experience: experience ?? 1, goals: goals.length ? goals : ['productivity'], weeklyHours, createdAt: '' }, MODULES, assessment ? scoreAssessment(assessment.answers) : null),
+    [role, experience, goals, weeklyHours, assessment],
+  );
+  const ready = [role !== null, experience !== null, goals.length > 0, true][step];
+  const go = (n: number) => setTimeout(() => setStep(n), 260);
 
   function finish() {
-    if (!role || !experience) return;
+    if (!role || !experience || !goals.length) return;
     saveProfile({ role, experience, goals, weeklyHours, name: name.trim() || undefined, createdAt: new Date().toISOString() });
     navigate(href('/rotam'));
   }
 
   return (
-    <div className="page narrow">
-      <a className="back-link" href={href(profile ? '/rotam' : '/')}>
-        <Icon name="arrowLeft" size={14} /> Vazgeç
-      </a>
-      <h1>Rotanı oluşturalım</h1>
-      <p className="lead">Dört kısa soru. Cevapların yalnızca bu cihazda saklanır.</p>
-
-      <ol className="stepper" aria-label="Adımlar">
-        {STEPS.map((s, i) => (
-          <li key={s} className={i === step ? 'current' : i < step ? 'done' : ''} aria-current={i === step ? 'step' : undefined}>
-            <span>{i < step ? <Icon name="check" size={12} /> : i + 1}</span>
-            {s}
-          </li>
-        ))}
-      </ol>
-
-      <div className="card wizard-card">
-        {step === 0 && (
-          <fieldset>
-            <legend>Rolün ne?</legend>
-            <p className="muted small">Rol değiştiriyorsan geçmek istediğin rolü seç.</p>
-            <div className="option-grid">
-              {ROLES.map((r) => (
-                <button type="button" key={r.id} className={`option ${role === r.id ? 'selected' : ''}`} aria-pressed={role === r.id} onClick={() => setRole(r.id)}>
-                  <strong>{r.title}</strong>
-                  <span>{r.description}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        )}
-
-        {step === 1 && (
-          <fieldset>
-            <legend>AI araçlarıyla ne kadar tecrüben var?</legend>
-            <div className="option-list">
-              {EXPERIENCE_OPTIONS.map((o) => (
-                <button type="button" key={o.value} className={`option ${experience === o.value ? 'selected' : ''}`} aria-pressed={experience === o.value} onClick={() => setExperience(o.value)}>
-                  <strong>{o.label}</strong>
-                  <span>{o.description}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        )}
-
-        {step === 2 && (
-          <fieldset>
-            <legend>Ne elde etmek istiyorsun?</legend>
-            <p className="muted small">Birden fazla seçebilirsin. Hedeflerine uyan modüller öne çıkar.</p>
-            <div className="option-list">
-              {GOALS.map((g) => {
-                const on = goals.includes(g.id);
+    <div className="wizard">
+      <section className="wizard-ask">
+        <div className="wizard-bar" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={step + 1} aria-label={`Soru ${step + 1} / 4`}>
+          {ASKS.map((a, i) => (
+            <i key={a} className={i <= step ? 'on' : ''} />
+          ))}
+        </div>
+        <div className="wizard-body" key={step}>
+          <h1>{ASKS[step]}</h1>
+          {step === 0 && (
+            <div className="picks three">
+              {ROLES.map((r) => {
+                const Icon = ROLE_ICON[r.id];
                 return (
-                  <button
-                    type="button"
-                    key={g.id}
-                    className={`option option-check ${on ? 'selected' : ''}`}
-                    aria-pressed={on}
-                    onClick={() => setGoals(on ? goals.filter((x) => x !== g.id) : [...goals, g.id])}
-                  >
-                    <span className={`box ${on ? 'on' : ''}`}>{on && <Icon name="check" size={12} />}</span>
-                    <span>
-                      <strong>{g.label}</strong>
-                      <span>{g.description}</span>
-                    </span>
-                  </button>
+                  <Pick key={r.id} on={role === r.id} icon={Icon} title={r.short} onClick={() => (setRole(r.id), go(1))} />
                 );
               })}
             </div>
-          </fieldset>
-        )}
-
-        {step === 3 && (
-          <fieldset>
-            <legend>Haftada ne kadar zaman ayırabilirsin?</legend>
-            <div className="option-row">
-              {WEEKLY_HOURS_OPTIONS.map((o) => (
-                <button type="button" key={o.value} className={`option ${weeklyHours === o.value ? 'selected' : ''}`} aria-pressed={weeklyHours === o.value} onClick={() => setWeeklyHours(o.value)}>
-                  <strong>{o.label}</strong>
-                </button>
+          )}
+          {step === 1 && (
+            <div className="picks wide">
+              {EXPERIENCE.map(([v, Icon, t, s]) => (
+                <Pick key={v} on={experience === v} icon={Icon} title={t} text={s} onClick={() => (setExperience(v), go(2))} />
               ))}
             </div>
-            <label className="field">
-              <span>Adın (isteğe bağlı)</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Rotanda selamlamak için" maxLength={40} />
-            </label>
-          </fieldset>
-        )}
-
-        <div className="wizard-actions">
-          <button type="button" className="btn btn-ghost" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>
-            <Icon name="arrowLeft" size={14} /> Geri
-          </button>
-          {step < STEPS.length - 1 ? (
-            <button type="button" className="btn btn-primary" disabled={!canNext} onClick={() => setStep((s) => s + 1)}>
-              Devam <Icon name="arrowRight" size={14} />
-            </button>
-          ) : (
-            <button type="button" className="btn btn-primary" disabled={!canNext} onClick={finish}>
-              Rotamı oluştur <Icon name="arrowRight" size={14} />
-            </button>
+          )}
+          {step === 2 && (
+            <>
+              <p className="soft">Birden fazla seçebilirsin.</p>
+              <div className="picks two">
+                {GOALS.map(([v, Icon, t]) => (
+                  <Pick key={v} on={goals.includes(v)} icon={Icon} title={t} multi onClick={() => setGoals(goals.includes(v) ? goals.filter((g) => g !== v) : [...goals, v])} />
+                ))}
+              </div>
+            </>
+          )}
+          {step === 3 && (
+            <>
+              <div className="picks wide">
+                {HOURS.map(([v, Icon, t, s]) => (
+                  <Pick key={v} on={weeklyHours === v} icon={Icon} title={t} text={s} onClick={() => setWeeklyHours(v)} />
+                ))}
+              </div>
+              <label className="field">
+                Adın (istersen)
+                <input id="wizard-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="given-name" />
+              </label>
+            </>
           )}
         </div>
-      </div>
+        <div className="wizard-nav">
+          {step > 0 ? (
+            <button type="button" className="b" onClick={() => setStep(step - 1)}>
+              <ArrowLeft size={18} aria-hidden /> Geri
+            </button>
+          ) : (
+            <a className="b" href={href(profile ? '/rotam' : '/')}>
+              Vazgeç
+            </a>
+          )}
+          <button type="button" className="b main" disabled={!ready} onClick={() => (step < 3 ? setStep(step + 1) : finish())}>
+            {step < 3 ? 'Devam' : 'Yola çık'} <ArrowRight size={18} aria-hidden />
+          </button>
+        </div>
+      </section>
+      <aside className="wizard-map" aria-live="polite">
+        {draft ? (
+          <>
+            <p>
+              <strong>{draft.weeks.flatMap((w) => w.items).length}</strong> durak <strong>{draft.weeks.length}</strong> hafta <strong>{formatMinutes(draft.requiredMinutes)}</strong>
+            </p>
+            <CourseMap route={draft} completed={[]} preview />
+          </>
+        ) : (
+          <p className="wait">Rolünü seç, haritan burada çizilsin.</p>
+        )}
+      </aside>
     </div>
+  );
+}
+
+function Pick({ on, icon: Icon, title, text, multi, onClick }: { on: boolean; icon: LucideIcon; title: string; text?: string; multi?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="pick" aria-pressed={on} onClick={onClick}>
+      <Icon size={30} strokeWidth={1.8} aria-hidden />
+      <span>
+        <strong>{title}</strong>
+        {text && <small>{text}</small>}
+      </span>
+      {(multi || on) && <i className={on ? 'on' : ''}>{on && <Check size={15} strokeWidth={3.5} aria-hidden />}</i>}
+    </button>
   );
 }
